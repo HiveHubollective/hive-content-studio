@@ -239,7 +239,8 @@ const tn = k => S.tnotes[k] || [];
 const needsFix = k => (!MADE || +k < MADE.length) && !S.ok[k] && ((S.notes[k] && S.notes[k].trim()) || tn(k).length > 0 || !!S.restyle[k] || S.rebroll[k] != null || !!S.captions[k]);
 const ACTS = [['style', '🎨 Change style'], ['broll', '🎬 Change B-roll'], ['note', '✎ Note for Claude'], ['caption', '💬 Change caption'], ['approve', '✓ Approve for scheduling']];
 let ACT = {};
-const myHooks = () => { const y = EXAMPLES.filter(h => S.hooks[h.id] === 'y').map(h => h.text); return y.length ? y : EXAMPLES.map(h => h.text); };
+const HK = () => MYHOOKS || EXAMPLES;
+const myHooks = () => { const y = HK().filter(h => S.hooks[h.id] === 'y').map(h => h.text); return y.length ? y : HK().map(h => h.text); };
 const reelCard = (i, shown) => { const ok = !!S.ok[i], fix = needsFix(i), r = MADE && MADE[i], all = window.HIVE_LOOKS || [];
   const look = all.find(l => l.code === S.restyle[i]) || shown[i % shown.length], hook = r ? (r.hook || r.title || '') : myHooks()[i % myHooks().length], a = ACT[i] || '';
   const media = r ? `<div class="rvvid"><video src="${esc(r.file)}" ${r.poster ? `poster="${esc(r.poster)}"` : ''} controls playsinline preload="metadata"></video></div>` : (look ? stage(look, i, hook) : frame(LOOKS[i % 4], null, i));
@@ -328,6 +329,7 @@ My rules (save these to your memory and follow them every time):
 - Text also stays clear of the Instagram and Facebook buttons: nothing in the top 14% or bottom 30% of the frame, and inside the middle 82% across.
 - SPACING: lines that belong together sit together as one tight group, with small even gaps (about one letter-height). Never scatter words across the frame or leave big empty gaps between lines of one message.
 - The white line is the most important and biggest. The accent line is smaller and one line. Two fonts only. Even gaps and balanced lines, never one big block of text, no one lonely word on a line.
+- Only use my accent font where it's easy to read on that clip. On a light or busy background, use my main font in my accent colour instead.
 - Music: reels for scheduling get a song from the Edits app's music library (try its trending tab), a DIFFERENT song on every reel. Reels for trial reels get NO music: I add a trending song in the Instagram app with Add audio, because you can't see Instagram's trending sounds.
 - Captions: follow my caption rule (it comes with every message I send you).
 - Check every finished reel frame by frame before you show me: no text cut off, accent on one line, no camera glance, about 10 seconds.
@@ -345,20 +347,25 @@ ${capRule()}
 ${RULES}`},
   hooks: {label: 'find my hooks', text: () => `Find my hooks.
 1. In your built-in browser (I'm signed in to Instagram there), look at reels going viral in my niche: search my niche's hashtags and open the Reels tab of the top creators in it, where the view counts show. Read gently: a handful of profiles at a human pace.
-2. Skip talking-head videos. Note the top reels: the words on screen, the view count and the account.
-3. Write ${S.nHooks} hooks for me. Base each one on one real post and show its account and view count. Plain, casual words that name real things (apps, stores, amounts). Use FOMO, curiosity and calling out "you", with humour. No clever twist punchlines.
-4. Put all ${S.nHooks} on my studio's Hooks tab so I can tick the ones I like.
+2. Skip talking-head videos. Note the top reels: the words on screen, the view count (or likes and comments if views aren't shown) and the account.
+3. Write ${S.nHooks} hooks for me. Base each one on one real post and show its account and view count (or likes). Plain, casual words that name real things (apps, stores, amounts). Use FOMO, curiosity and calling out "you", with humour. No clever twist punchlines.
+4. Put them on my studio's Hooks tab so I can tick the ones I like: save them in my studio as data/hooks.json like this, then republish my studio. If data/hooks.json is already there, ADD the new hooks to the end (new ids), never remove old ones.
+{"hooks": [{"id": "h1", "text": "the hook", "src": "@account, 1.2M views"}]}
 ${capRule()}
 ${RULES}`},
   make: {label: 'make my reels', text: () => `Make my reels.
-1. Make ${S.nReels} reels from the hooks I ticked (the ones you haven't made yet), using the styles I picked in my studio. Spread my picked styles randomly across them. Copy each style's animation and fonts, but place its text by my FACE RULE for that clip, not the preview's spot.
+1. Make ${S.nReels} reels from the hooks I ticked (skip any already in made/reels.json), using the styles I picked in my studio.
+The hooks I ticked:
+${HK().filter(h => S.hooks[h.id] === 'y').map(h => '- ' + h.text).join('\n') || '- none ticked yet: ask me to tick some on my Hooks tab first'}
+ Spread my picked styles randomly across them. Copy each style's animation and fonts, but place its text by my FACE RULE for that clip, not the preview's spot.
 ${myLooks()}
 ${S.reelFor === 'trial' ? '2. These are for TRIAL REELS: put NO music in them. I add a trending song in the Instagram app.' : '2. These are for SCHEDULING to Meta: add a different song to each from the Edits app music library (try its trending tab).'}
 3. For each hook, pick the B-roll clip that best matches the words, and build the reel in the Edits desktop app in my colours.
 4. Write a caption for each one.
 5. Put the finished reels and captions on my studio's Watch reels tab.
 PUT THEM IN MY STUDIO so I can watch and review them there: for each finished video save a small copy (540 wide, under 25 MB) as made/N.mp4 and a still as made/N.jpg (N = 1, 2, 3…) in my studio, and write made/reels.json like this, then republish my studio and tell me to open the Watch reels tab:
-{"reels": [{"n": 1, "file": "made/1.mp4", "poster": "made/1.jpg", "title": "the hook", "src": "where the full-size file is on my Mac", "caption": "the caption", "plan": [{"t": 0, "end": 2.8, "words": "what I say", "effect": "what you added"}]}]}
+{"reels": [{"n": 1, "file": "made/1.mp4", "poster": "made/1.jpg", "hook": "the hook", "style": "HV01", "clip": "the B-roll file name", "src": "where the full-size file is on my Mac", "caption": "the caption"}]}
+If made/reels.json already has reels, ADD the new ones to the end and keep the old ones.
 ${capRule()}
 ${RULES}`},
   talk: {label: 'edit my talking videos', text: () => `Edit my talking videos.
@@ -413,7 +420,8 @@ MY TALKING-VIDEO STYLES (use these, timed to the words they belong to):
 ${tsMine().map(t => '- ' + t.id + ' ' + t.name + ': ' + t.what).join('\n') || '- none picked: suggest 4 to 6 and ask me'}
 ${myLooks()}
 PUT THEM IN MY STUDIO so I can watch and review them there: for each finished video save a small copy (540 wide, under 25 MB) as made/N.mp4 and a still as made/N.jpg (N = 1, 2, 3…) in my studio, and write made/reels.json like this, then republish my studio and tell me to open the Watch reels tab:
-{"reels": [{"n": 1, "file": "made/1.mp4", "poster": "made/1.jpg", "title": "the hook", "src": "where the full-size file is on my Mac", "caption": "the caption", "plan": [{"t": 0, "end": 2.8, "words": "what I say", "effect": "what you added"}]}]}
+{"reels": [{"n": 1, "file": "made/1.mp4", "poster": "made/1.jpg", "hook": "the hook", "style": "HV01", "clip": "the B-roll file name", "src": "where the full-size file is on my Mac", "caption": "the caption"}]}
+If made/reels.json already has reels, ADD the new ones to the end and keep the old ones.
 ${capRule()}
 ${RULES}`},
   copystyle: {label: 'learn a style from a reel', text: () => `Learn the editing style of a reel I love and add it to my studio.
@@ -492,7 +500,7 @@ let mine = false; // true once broll/mine.json exists (set up my studio writes i
 const src = (i, sample) => mine ? `broll/${(i % 4) + 1}.mp4` : `looks/${sample || SAMPLE[i % 4]}.mp4`;
 const note = () => mine ? '' : '<span class="samp">Sample B-roll. Yours shows here once you connect your folder.</span>';
 const clip = i => `<video src="${src(i)}" muted autoplay loop playsinline preload="metadata" aria-hidden="true" data-b></video>`;
-let secPick = 'all', editCap = -1, calOff = 0, CAL = null, MADE = null, MYSTYLES = [];
+let secPick = 'all', editCap = -1, calOff = 0, CAL = null, MADE = null, MYSTYLES = [], MYHOOKS = null;
 // Example calendar until Claude's daily check writes data/posts.json. Dates are relative to today; numbers are made-up examples, shown with an Example note.
 const EXAMPLE_CAL = () => { const d = n => { const t = new Date(); t.setDate(t.getDate() + n); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); };
   const P = (o, title, status, trial, v) => ({date: d(o), title, status, trial, ...(v ? {views: v[0], likes: v[1], comments: v[2], saves: v[3], shares: v[4], follows: v[5]} : {})});
@@ -604,11 +612,11 @@ const V = {
     const n = liked(), seen = Object.keys(S.hooks).length;
     return `<section class="card"><h2>Your hooks</h2>
       <p class="hint">Claude studies reels going viral in your niche (on Instagram, signed in as you) and writes as many hooks as you choose. Every hook shows the real post it came from and how many views it got. Nothing is made up. Tick ✓ for the ones you'd post and ✗ for the rest.</p>
-      <div class="row"><label class="choose">How many hooks?${pick('nHooks', [10, 20, 30, 50])}</label>${copyBtn('hooks', 'Copy: find my hooks', 'big')}<span class="hint">${n} liked · ${seen} of ${EXAMPLES.length} checked</span></div>
-      <div class="bar"><i style="width:${seen / EXAMPLES.length * 100}%"></i></div></section>
-      <p class="preview">Examples from real viral posts. Your own 50 show here after Claude's research.</p>
-      <div class="hooks">${EXAMPLES.map(h => { const v = S.hooks[h.id];
-        return `<article class="hook${v === 'y' ? ' yes' : v === 'n' ? ' no' : ''}"><span class="tag">Example</span><q>${esc(h.text)}</q><span class="src">From: ${esc(h.src)}</span>
+      <div class="row"><label class="choose">How many hooks?${pick('nHooks', [10, 20, 30, 50])}</label>${copyBtn('hooks', 'Copy: find my hooks', 'big')}<span class="hint">${n} liked · ${seen} of ${HK().length} checked</span></div>
+      <div class="bar"><i style="width:${seen / HK().length * 100}%"></i></div></section>
+      ${MYHOOKS ? '' : '<p class="preview">Examples from real viral posts. Your own hooks show here after Claude\'s research.</p>'}
+      <div class="hooks">${HK().map(h => { const v = S.hooks[h.id];
+        return `<article class="hook${v === 'y' ? ' yes' : v === 'n' ? ' no' : ''}">${MYHOOKS ? '' : '<span class="tag">Example</span>'}<q>${esc(h.text)}</q><span class="src">From: ${esc(h.src)}</span>
           <div class="yn"><button class="btn y" type="button" data-hook="${h.id}" data-v="y" aria-pressed="${v === 'y'}">✓ Love it</button><button class="btn n" type="button" data-hook="${h.id}" data-v="n" aria-pressed="${v === 'n'}">✗ Not for me</button></div></article>`; }).join('')}
         <div class="ghost">+ the rest of your hooks land here</div></div>`;
   },
@@ -730,6 +738,7 @@ document.addEventListener('timeupdate', e => { const v = e.target; if (!v.datase
   const now = document.querySelector('[data-now="' + k + '"]'); if (now) now.textContent = mmss(t);
   document.querySelectorAll('.pl[data-seek="' + k + '"]').forEach(b => b.classList.toggle('live', t >= +b.dataset.t && t < +b.dataset.end && +b.dataset.end - +b.dataset.t < 20)); }, true);
 fetch('data/mystyles.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (j && Array.isArray(j.styles)) { MYSTYLES = j.styles; render(); } }).catch(() => {});
+fetch('data/hooks.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (j && Array.isArray(j.hooks) && j.hooks.length) { MYHOOKS = j.hooks; render(); } }).catch(() => {});
 fetch('made/reels.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (j && Array.isArray(j.reels) && j.reels.length) { MADE = j.reels; render(); } }).catch(() => {});
 fetch('data/posts.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (j && Array.isArray(j.posts)) { CAL = j; render(); } }).catch(() => {});
 fetch('broll/mine.json', {cache: 'no-store'}).then(r => { if (r.ok) { mine = true; S.setup = true; render(); } }).catch(() => {});
