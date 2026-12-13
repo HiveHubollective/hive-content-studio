@@ -1,0 +1,88 @@
+/* Student studio looks, synced from the Hive Hub Collective dashboard on 13 Dec 2026. */
+/* Hive looks: preview effects. Sizes are % of the preview width (cqw). */
+@property --n{syntax:'<integer>';inherits:false;initial-value:0}
+.stage video.v2{inset:auto;left:0;right:0;top:0;height:50%;width:100%}
+.stage.split video:first-child{top:50%;height:50%}
+.ovl .ph{position:absolute;border-radius:2.4cqw;overflow:hidden;background:#222 center/cover;box-shadow:0 1.5cqw 4cqw rgba(0,0,0,.45);border:.8cqw solid #fff}
+/* word-by-word pops */
+@keyframes w1{0%,2%{opacity:0;transform:scale(.6)}5%,22%{opacity:1;transform:none}25%,100%{opacity:0}}
+@keyframes w2{0%,25%{opacity:0;transform:scale(.6)}28%,47%{opacity:1;transform:none}50%,100%{opacity:0}}
+@keyframes w3{0%,50%{opacity:0;transform:scale(.6)}53%,72%{opacity:1;transform:none}75%,100%{opacity:0}}
+@keyframes w4{0%,75%{opacity:0;transform:scale(.6)}78%,95%{opacity:1;transform:none}98%,100%{opacity:0}}
+@keyframes hl{0%,30%{background-size:0% 100%}45%,92%{background-size:100% 100%}100%{background-size:0% 100%}}
+@keyframes count{0%,15%{--n:0}60%,92%{--n:40}100%{--n:40}}
+@keyframes fill{0%,10%{width:0}30%,45%{width:33%}55%,70%{width:66%}80%,100%{width:100%}}
+@keyframes draw{0%,30%{stroke-dashoffset:120}55%,92%{stroke-dashoffset:0}100%{stroke-dashoffset:120}}
+@keyframes drop{0%,20%{opacity:0;transform:translateY(-40cqw) rotate(-14deg)}30%{opacity:1;transform:translateY(2cqw) rotate(-5deg)}34%,90%{opacity:1;transform:rotate(-6deg)}97%,100%{opacity:0}}
+@keyframes flash{0%,28%{opacity:0}30%{opacity:.9}40%,100%{opacity:0}}
+@keyframes shrink{0%,20%{transform:none;border-radius:0}35%,85%{transform:scale(.62) translateY(4%);border-radius:6cqw}97%,100%{transform:none;border-radius:0}}
+@keyframes slidein{0%,15%{transform:translateX(70cqw)}28%,88%{transform:none}97%,100%{transform:translateX(70cqw)}}
+@keyframes tap{0%,55%{transform:none;filter:none}58%{transform:scale(.9)}62%,90%{transform:none;filter:brightness(1.2)}}
+@keyframes inset{0%,10%{opacity:0;transform:rotate(-8deg) scale(.5)}20%,90%{opacity:1;transform:rotate(-6deg)}98%,100%{opacity:0}}
+@keyframes tilein{0%{opacity:0;transform:scale(.7) rotate(var(--r,0deg))}10%,92%{opacity:1;transform:rotate(var(--r,0deg))}100%{opacity:0}}
+@keyframes boil{0%,100%{transform:rotate(-3deg) scale(1)}33%{transform:rotate(2deg) scale(1.04)}66%{transform:rotate(-1deg) scale(.97)}}
+@keyframes dp1{0%,8%{opacity:0;transform:scale(.3)}14%,92%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes dp2{0%,22%{opacity:0;transform:scale(.3)}28%,92%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes dp3{0%,36%{opacity:0;transform:scale(.3)}42%,92%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes dp4{0%,50%{opacity:0;transform:scale(.3)}56%,92%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes punch{0%,38%{transform:scale(1)}40%,70%{transform:scale(1.22)}72%,100%{transform:scale(1)}}
+@keyframes zoomthru{0%,40%{transform:scale(1)}58%{transform:scale(2.6)}60%,100%{transform:scale(1)}}
+@keyframes blackout{0%,52%{opacity:0}57%,61%{opacity:1}70%,100%{opacity:0}}
+@keyframes wipe{0%,45%{clip-path:circle(0% at 50% 60%)}62%,80%{clip-path:circle(80% at 50% 60%)}92%,100%{clip-path:circle(0% at 50% 60%)}}
+@keyframes slowpush{0%{transform:scale(1)}100%{transform:scale(1.12)}}
+@keyframes twinkle{0%,100%{opacity:.2;transform:scale(.6) rotate(0)}50%{opacity:1;transform:scale(1.1) rotate(45deg)}}
+@keyframes rise{0%,25%{opacity:0;transform:translateY(5cqw)}35%,90%{opacity:1;transform:none}98%,100%{opacity:0}}
+.vpunch{animation:punch 5s infinite}
+.vzoom{animation:zoomthru 5s infinite}
+.vpush{animation:slowpush 5s infinite alternate ease-in-out}
+.vshrink{animation:shrink 5s infinite}
+.g-gold{filter:sepia(.35) saturate(1.15) contrast(1.05) brightness(1.04) hue-rotate(-8deg)}
+.g-teal{filter:brightness(.82) contrast(1.15) saturate(.8) hue-rotate(-12deg)}
+.g-light{filter:brightness(1.1) contrast(.92) saturate(.9)}
+/* orbit: phone cards circle the head */
+.orb{position:absolute;left:50%;top:26%;width:15cqw;height:26cqw;margin:-13cqw 0 0 -7.5cqw;border-radius:2.6cqw;background:#222 center/cover;border:.7cqw solid #fff;box-shadow:0 1.5cqw 4cqw rgba(0,0,0,.45);animation:orbit 6s linear infinite}
+@keyframes orbit{0.00%{transform:translate(36.0cqw,0.0cqw) scale(0.78);z-index:1;opacity:0.55;filter:blur(.3cqw)}8.33%{transform:translate(31.2cqw,4.5cqw) scale(0.89);z-index:3;opacity:1;filter:none}16.67%{transform:translate(18.0cqw,7.8cqw) scale(0.97);z-index:3;opacity:1;filter:none}25.00%{transform:translate(0.0cqw,9.0cqw) scale(1.00);z-index:3;opacity:1;filter:none}33.33%{transform:translate(-18.0cqw,7.8cqw) scale(0.97);z-index:3;opacity:1;filter:none}41.67%{transform:translate(-31.2cqw,4.5cqw) scale(0.89);z-index:3;opacity:1;filter:none}50.00%{transform:translate(-36.0cqw,0.0cqw) scale(0.78);z-index:3;opacity:1;filter:none}58.33%{transform:translate(-31.2cqw,-4.5cqw) scale(0.67);z-index:1;opacity:0.55;filter:blur(.3cqw)}66.67%{transform:translate(-18.0cqw,-7.8cqw) scale(0.59);z-index:1;opacity:0.55;filter:blur(.3cqw)}75.00%{transform:translate(-0.0cqw,-9.0cqw) scale(0.56);z-index:1;opacity:0.55;filter:blur(.3cqw)}83.33%{transform:translate(18.0cqw,-7.8cqw) scale(0.59);z-index:1;opacity:0.55;filter:blur(.3cqw)}91.67%{transform:translate(31.2cqw,-4.5cqw) scale(0.67);z-index:1;opacity:0.55;filter:blur(.3cqw)}100.00%{transform:translate(36.0cqw,-0.0cqw) scale(0.78);z-index:1;opacity:0.55;filter:blur(.3cqw)}}
+.cnt::after{content:counter(n)}
+
+.stage{position:relative;aspect-ratio:9/16;background:#1b0d14;overflow:hidden;container-type:inline-size}
+.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stage .shade{position:absolute;inset:0;background:linear-gradient(rgba(24,14,8,.55),rgba(24,14,8,0) 45%)}
+.stage .ovl{position:absolute;inset:0;pointer-events:none}
+
+/* text inside the previews: sizes in % of the frame width */
+.ovl *{position:absolute;margin:0;line-height:1.08}
+/* one text block, laid out like our real reels: centred, even gaps, inside x 11%-89% */
+.blk{position:absolute;left:11%;right:11%;top:var(--top,17%);display:flex;flex-direction:column;align-items:center;gap:2.4cqw;text-align:center}
+.ovl .blk>*{position:static;max-width:100%}
+.t-w{color:var(--main);font:600 4.6cqw/1.24 var(--fw,'Outfit'),sans-serif;text-shadow:0 .3cqw 1.2cqw rgba(0,0,0,.45);text-wrap:balance}
+.t-p{color:var(--accent);font:400 8.2cqw/.98 var(--fp,'Permanent Marker'),cursive;text-transform:lowercase;text-shadow:0 .4cqw 1.4cqw rgba(0,0,0,.35);text-wrap:balance}
+.t-big{color:var(--accent);font:800 20cqw/1 'Outfit',sans-serif;text-transform:lowercase;letter-spacing:-.04em;text-shadow:0 .6cqw 2cqw rgba(0,0,0,.4)}
+.t-serif{color:var(--main);font:400 italic 9cqw/1 'Instrument Serif',serif}
+.L{left:11%;right:11%;text-align:center}
+.a{animation:var(--an) 5s infinite both;animation-delay:var(--d,0s)}
+@keyframes blurin{0%{opacity:0;filter:blur(2cqw);transform:translateY(2cqw)}8%,88%{opacity:1;filter:blur(0);transform:none}96%,100%{opacity:0;filter:blur(2cqw)}}
+@keyframes inlate{0%,25%{opacity:0;filter:blur(2cqw);transform:translateY(2cqw)}33%,88%{opacity:1;filter:none;transform:none}96%,100%{opacity:0;filter:blur(2cqw)}}
+@keyframes kw1{0%,2%{opacity:0;transform:scale(.8)}4%,17%{opacity:1;transform:none}18%,100%{opacity:0}}@keyframes kw2{0%,18%{opacity:0;transform:scale(.8)}20%,33%{opacity:1;transform:none}34%,100%{opacity:0}}@keyframes kw3{0%,34%{opacity:0;transform:scale(.8)}36%,49%{opacity:1;transform:none}50%,100%{opacity:0}}@keyframes kw4{0%,50%{opacity:0;transform:scale(1.25)}53%,92%{opacity:1;transform:none}97%,100%{opacity:0}}
+@keyframes slam{0%,35%{opacity:0;transform:scale(1.6)}41%{opacity:1;transform:scale(.94)}45%,90%{opacity:1;transform:scale(1)}97%,100%{opacity:0}}
+@keyframes popbig{0%,30%{opacity:0;transform:scale(.6)}36%{opacity:1;transform:scale(1.08)}40%,90%{opacity:1;transform:scale(1)}97%,100%{opacity:0}}
+@keyframes step5{0%,5%{opacity:0;transform:translateY(-3cqw)}8%,90%{opacity:1;transform:none}97%,100%{opacity:0}}
+@keyframes step14{0%,14%{opacity:0;transform:translateY(-3cqw)}17%,90%{opacity:1;transform:none}97%,100%{opacity:0}}
+@keyframes step23{0%,23%{opacity:0;transform:translateY(-3cqw)}26%,90%{opacity:1;transform:none}97%,100%{opacity:0}}
+@keyframes step32{0%,32%{opacity:0;transform:translateY(-3cqw)}35%,90%{opacity:1;transform:none}97%,100%{opacity:0}}
+@keyframes step41{0%,41%{opacity:0;transform:translateY(-3cqw)}44%,90%{opacity:1;transform:none}97%,100%{opacity:0}}
+@keyframes card3{0%{opacity:0;transform:scale(.8)}6%,55%{opacity:1;transform:none}62%,100%{opacity:0;transform:scale(.95)}}
+@keyframes dm1{0%{opacity:0;transform:translateY(-30cqw)}3%{opacity:0;transform:translateY(-30cqw)}8%{opacity:1;transform:none}25%{opacity:1;transform:none}30%{opacity:0.6;transform:translateY(6.5cqw) scale(.94)}47%{opacity:0.6;transform:translateY(6.5cqw) scale(.94)}52%{opacity:0.3;transform:translateY(12cqw) scale(.88)}69%{opacity:0.3;transform:translateY(12cqw) scale(.88)}74%{opacity:0;transform:translateY(16cqw) scale(.82)}92%{opacity:0;transform:translateY(16cqw) scale(.82)}98%{opacity:0;transform:translateY(16cqw) scale(.82)}100%{opacity:0;transform:translateY(16cqw) scale(.82)}}
+@keyframes dm2{0%{opacity:0;transform:translateY(-30cqw)}25%{opacity:0;transform:translateY(-30cqw)}30%{opacity:1;transform:none}47%{opacity:1;transform:none}52%{opacity:0.6;transform:translateY(6.5cqw) scale(.94)}69%{opacity:0.6;transform:translateY(6.5cqw) scale(.94)}74%{opacity:0.3;transform:translateY(12cqw) scale(.88)}92%{opacity:0.3;transform:translateY(12cqw) scale(.88)}98%{opacity:0;transform:translateY(12cqw) scale(.88)}100%{opacity:0;transform:translateY(12cqw) scale(.88)}}
+@keyframes dm3{0%{opacity:0;transform:translateY(-30cqw)}47%{opacity:0;transform:translateY(-30cqw)}52%{opacity:1;transform:none}69%{opacity:1;transform:none}74%{opacity:0.6;transform:translateY(6.5cqw) scale(.94)}92%{opacity:0.6;transform:translateY(6.5cqw) scale(.94)}98%{opacity:0;transform:translateY(6.5cqw) scale(.94)}100%{opacity:0;transform:translateY(6.5cqw) scale(.94)}}
+@keyframes dm4{0%{opacity:0;transform:translateY(-30cqw)}69%{opacity:0;transform:translateY(-30cqw)}74%{opacity:1;transform:none}92%{opacity:1;transform:none}98%{opacity:0;transform:none}100%{opacity:0;transform:none}}
+@keyframes pingdown{0%,15%{opacity:0;transform:translateY(-30cqw)}22%,85%{opacity:1;transform:none}93%,100%{opacity:0;transform:translateY(-30cqw)}}
+@keyframes type{0%,8%{clip-path:inset(0 100% 0 0)}55%,92%{clip-path:inset(0 0 0 0)}98%,100%{clip-path:inset(0 100% 0 0)}}
+@keyframes bub4{0%,4%{opacity:0;transform:translateY(4cqw) scale(.9)}8%,92%{opacity:1;transform:none}98%,100%{opacity:0}}
+@keyframes bub16{0%,16%{opacity:0;transform:translateY(4cqw) scale(.9)}20%,92%{opacity:1;transform:none}98%,100%{opacity:0}}
+@keyframes bub30{0%,30%{opacity:0;transform:translateY(4cqw) scale(.9)}34%,92%{opacity:1;transform:none}98%,100%{opacity:0}}
+@keyframes bub44{0%,44%{opacity:0;transform:translateY(4cqw) scale(.9)}48%,92%{opacity:1;transform:none}98%,100%{opacity:0}}
+@keyframes yearout{0%,40%{opacity:1;transform:none}46%,100%{opacity:0;transform:translateY(-8cqw)}}
+@keyframes yearin{0%,42%{opacity:0;transform:translateY(8cqw)}48%,92%{opacity:1;transform:none}98%,100%{opacity:0}}
+@keyframes fadeall{0%{opacity:0}8%,92%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.a{animation:none}}
+.measure,.measure *{animation:none!important;transition:none!important}

@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Content Studio</title>
+<meta name="claude:search" content="A beginner content studio for Instagram and Facebook reels. Step by step it walks a creator through connecting her B-roll, ticking hooks, picking reel styles, watching finished reels, scheduling them to Meta and posting trial reels, with copy buttons that hand each step to Claude. Hot pink header band, white cards, round buttons and sticky-note tips. B-roll reels or talking videos. A Calendar tab shows posted and scheduled reels with their results. Also called a content planner, reel studio or social media dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Outfit:wght@400;500;600;700;800&family=Permanent+Marker&family=Instrument+Serif:ital@0;1&family=Caveat+Brush&family=Caveat:wght@700&family=Lily+Script+One&family=Special+Elite&family=Courier+Prime:wght@700&family=Alfa+Slab+One&family=Bowlby+One&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>:root{color-scheme:light dark;
+  --bg:light-dark(#fbf5f8,#150b12);--card:light-dark(#fff,#21121c);--sunk:light-dark(#f4e9ef,#2c1825);
+  --ink:light-dark(#24101c,#f6ecf2);--muted:light-dark(#7a6170,#b39fac);--line:light-dark(#ecdde5,#3a2532);
+  --pink:#ff2d87;--band:light-dark(#ff2d87,#c41766);--soft:light-dark(#ffe1ee,#3d1430);--ok:light-dark(#178a55,#4fc48f);--no:light-dark(#b23a5b,#f07c9c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'DM Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.05;text-wrap:balance;font-family:Syne,'DM Sans',sans-serif;font-weight:800;letter-spacing:-.01em}
+h1{font-size:clamp(32px,5.5vw,52px);color:#fff}
+h2{font-size:clamp(24px,3vw,30px)}
+h3{font-size:18px;font-weight:700}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
+header{background:var(--band);color:#fff}
+.top{padding-top:clamp(22px,4vw,44px);padding-bottom:6px}
+.sub{color:#ffe3ef;font-size:17px;margin-top:8px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:18px 0 0;scrollbar-width:none;position:sticky;top:0}
+nav a{flex:none;display:flex;align-items:center;padding:12px 18px;border-radius:16px 16px 0 0;color:#fff;text-decoration:none;font-weight:700;opacity:.85}
+nav a:hover{opacity:1}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+nav a .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.22);font-size:12px;margin-right:8px}
+nav a[aria-current=page] .n{background:var(--pink);color:#fff}
+nav a.done .n{background:#fff;color:var(--ok)}
+main{padding:30px 0 90px;display:flex;flex-direction:column;gap:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(18px,3vw,28px);display:flex;flex-direction:column;gap:14px}
+.hint{color:var(--muted);font-size:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:10px 20px;font-weight:700;min-height:44px;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--sunk)}
+.btn.go{background:var(--pink);border-color:var(--pink);color:#fff}
+.btn.go:hover{filter:brightness(.95)}
+.btn.big{font-size:17px;padding:13px 26px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.preview{font-size:14px;color:var(--muted);text-align:center}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px;align-items:center}
+.hero .stack{display:flex;gap:12px;justify-content:center}
+.phone{width:132px;aspect-ratio:9/16;border-radius:20px;background:linear-gradient(170deg,#c98aa3,#5c2b42 70%);position:relative;overflow:hidden;box-shadow:0 16px 30px -14px rgba(60,10,40,.6)}
+.phone:nth-child(2){transform:translateY(-14px) rotate(2deg)}.phone:nth-child(1){transform:rotate(-3deg)}.phone:nth-child(3){transform:rotate(3deg)}
+.phone b{position:absolute;left:10%;right:10%;top:22%;color:#fff;font:700 12px/1.2 Outfit;text-align:center;text-shadow:1px 1px 0 rgba(0,0,0,.6)}
+.phone i{position:absolute;left:10%;right:10%;top:44%;color:#FF64C4;font:13px/1.1 'Permanent Marker';font-style:normal;text-align:center;text-transform:lowercase}
+/* steps */
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.step{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 20px}
+.step .num{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--pink);font:800 22px Syne,sans-serif}
+.step.done .num{background:var(--ok);color:#fff}
+.step.next{border:2px solid var(--pink)}
+.step p{color:var(--muted);font-size:15px}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.step{grid-template-columns:40px minmax(0,1fr)}.step .num{width:40px;height:40px}.step .act{grid-column:1/-1}}
+/* stickers */
+.sticker{background:#fff36b;color:#2b1d07;border-radius:6px 18px 6px 18px;padding:18px 20px 18px 22px;transform:rotate(-1.2deg);box-shadow:4px 6px 0 rgba(60,10,40,.18);display:flex;flex-direction:column;gap:8px;max-width:640px}
+.sticker.pink{background:#ff9fd0;transform:rotate(1deg)}
+.sticker h3{font:22px/1.1 'Permanent Marker',cursive;text-transform:none}
+.sticker ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.sticker b{font-weight:800}
+.stickers{display:flex;flex-wrap:wrap;gap:22px;padding:6px 4px}
+/* hooks */
+.bar{height:10px;border-radius:99px;background:var(--sunk);overflow:hidden}.bar i{display:block;height:100%;background:var(--pink);transition:width .3s}
+.hooks{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.hook{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.hook.yes{border-color:var(--ok)}.hook.no{opacity:.5}
+.hook q{font-weight:700;font-size:17px;quotes:none}
+.hook .src{font-size:13px;color:var(--muted)}
+.hook .tag{align-self:flex-start;font-size:12px;font-weight:700;background:var(--soft);color:var(--pink);border-radius:99px;padding:2px 10px}
+.yn{display:flex;gap:8px}.yn .btn{flex:1}
+.yn .btn[aria-pressed=true].y{background:var(--ok);border-color:var(--ok);color:#fff}
+.yn .btn[aria-pressed=true].n{background:var(--no);border-color:var(--no);color:#fff}
+.ghost{border:2px dashed var(--line);border-radius:18px;padding:22px;text-align:center;color:var(--muted)}
+/* styles */
+.looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.look{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:0;overflow:hidden;text-align:left;display:flex;flex-direction:column}
+.look[aria-pressed=true]{border-color:var(--pink)}
+.frame{position:relative;aspect-ratio:9/16;background:linear-gradient(170deg,#d8a3b6,#6a3550 55%,#2c1420);container-type:inline-size}
+.frame::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(20,8,14,.55),transparent 50%)}
+.frame .t{position:absolute;left:11%;right:11%;z-index:1;text-align:center;display:flex;flex-direction:column;gap:3cqw;align-items:center}
+.w{color:var(--main,#fff);font:700 6.4cqw/1.2 Outfit;text-shadow:.4cqw .4cqw 0 rgba(0,0,0,.6)}
+.p{color:var(--acc,#FF64C4);font:7.4cqw/1 'Permanent Marker';text-transform:lowercase;text-shadow:.3cqw .3cqw 0 rgba(0,0,0,.4)}
+.half{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:var(--line)}
+.look .bd{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px}
+.look .bd p{font-size:14px;color:var(--muted)}
+
+.cols{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.cols label{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;background:var(--sunk);border-radius:999px;padding:6px 16px 6px 6px;min-height:52px}
+.cols label small{display:block;font-weight:500;color:var(--muted);font-size:13px}
+.cols input[type=text]{border:0;background:var(--card);border-radius:999px;padding:8px 14px;font-size:16px;width:200px;min-height:40px}
+.cols input[type=color]{appearance:none;-webkit-appearance:none;width:40px;height:40px;border:2px solid var(--card);border-radius:50%;padding:0;background:none;box-shadow:0 0 0 1px var(--line);cursor:pointer}
+.cols input[type=color]::-webkit-color-swatch-wrapper{padding:0}.cols input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}.cols input[type=color]::-moz-color-swatch{border:0;border-radius:50%}
+.lkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.lk{background:var(--card);border:2px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;padding:0;text-align:left;transition:transform .15s}
+.lk:hover{transform:translateY(-2px)}
+.hk{margin:6px 0 4px;font-weight:600}.hk .caplab{display:block}.tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tags span{background:var(--card2,#fff3fa);border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:13px}.actsel select,.pnl select,.pnl input,.pnl textarea{width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:12px;font:inherit;background:#fff}.actsel select{font-weight:700;border-color:var(--pink);margin-top:6px;cursor:pointer}.pnl{display:block;margin-top:10px}.pnl span{display:block;font-size:14px;font-weight:600;margin-bottom:4px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.lkw{display:flex;flex-direction:column}.lkw .lk{flex:1}.cw{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600;margin:8px 4px 0}.cw input{flex:1;min-width:0;padding:8px 10px;border:2px solid var(--line);border-radius:10px;font:inherit;text-transform:uppercase}
+.lk[aria-pressed=true]{border-color:var(--pink);box-shadow:0 0 0 2px var(--pink)}
+.lk .bd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.lk h3{font-size:17px}
+.lk .bd p{font-size:14px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;flex:1}
+.lk .code{font-size:12px;font-weight:700;color:var(--muted)}
+.lk .pick{margin-top:6px;text-align:center;font-weight:700;font-size:15px;border:2px solid var(--ink);border-radius:999px;padding:8px}
+.lk[aria-pressed=true] .pick{background:var(--pink);border-color:var(--pink);color:#fff}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.chips button{flex:none;border:0;background:var(--sunk);border-radius:99px;padding:8px 16px;font-weight:700;color:var(--ink);min-height:42px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.secname{margin-top:14px}
+.samp{position:absolute;left:4%;right:4%;bottom:3%;z-index:5;background:#fff36b;color:#2b1d07;border-radius:8px;padding:4px 7px;font:700 11px/1.25 Outfit,sans-serif;text-align:center;transform:rotate(-1.5deg);box-shadow:2px 3px 0 rgba(0,0,0,.25)}
+.sticky{align-self:flex-start;background:#fff36b;color:#2b1d07;border-radius:6px 16px 6px 16px;padding:10px 14px;font-weight:700;transform:rotate(-1deg);box-shadow:3px 4px 0 rgba(60,10,40,.18);margin:0}
+.herob{display:flex;flex-direction:column;align-items:center;gap:16px}
+.reel.ok{border:3px solid #2fb36a}.reel.fix{border:3px solid #f0a020}
+.badge{align-self:flex-start;font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;background:var(--sunk);color:var(--ink)}
+.reel.ok .badge{background:#2fb36a;color:#fff}.reel.fix .badge{background:#f0a020;color:#fff}
+.two{display:flex;gap:6px}.two .btn{flex:1;white-space:nowrap;padding-left:6px;padding-right:6px}.btn.on{background:var(--pink);color:#fff;border-color:var(--pink)}
+.nextbar{position:sticky;bottom:16px;display:flex;justify-content:center;margin-top:16px;z-index:4}
+.nextbar .btn{box-shadow:0 12px 30px -8px rgba(120,0,60,.5)}
+.cap{background:var(--sunk);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.cap p{white-space:pre-line;color:var(--ink);font-size:15px;line-height:1.45}
+.caplab{font-size:12px;font-weight:700;color:var(--muted)}
+.howto{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+.btn:disabled{opacity:.45;cursor:default}
+.stage video.cut{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2}
+/* reels */
+.reels{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+.reel{border:2px solid var(--line);border-radius:22px;overflow:hidden;background:var(--card)}
+
+.reel .bd{padding:10px 12px;font-size:14px;color:var(--muted);display:flex;flex-direction:column;gap:8px}
+.reel textarea{width:100%;min-height:110px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:16px/1.45 'DM Sans',sans-serif;padding:10px;resize:vertical}
+.reel .btn{padding:8px 12px;min-height:40px;font-size:14px}
+.frame video,.phone video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.phone::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(20,8,14,.55),transparent 55%)}
+.phone b,.phone i{z-index:1}
+.phone .stage{position:absolute;inset:0;aspect-ratio:auto}.phone .samp{display:none}
+.choose{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:700;color:var(--muted)}
+.seg{align-self:flex-start;display:inline-flex;flex-wrap:wrap;background:var(--sunk);border-radius:999px;padding:4px;gap:2px}
+.seg button{border:0;background:none;border-radius:999px;padding:8px 14px;min-height:40px;font-weight:700;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.music{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:15px}
+/* talking styles */
+.tsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-bottom:8px}
+.ts{background:var(--card);border:2px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.ts.on{border-color:var(--pink)}.ts .bd{padding:10px 12px;display:flex;flex-direction:column;gap:6px;flex:1}.ts .bd .pick{margin-top:auto}
+.ts .code{font:700 12px 'DM Mono',monospace;color:var(--muted)}.ts p.hint{margin:0;font-size:14px}
+.tdemo{position:relative;aspect-ratio:9/16;max-height:260px;overflow:hidden;background:#222;container-type:inline-size;--acc:var(--pink)}
+.tbg{position:absolute;inset:0;background:url(looks/talk.jpg) center/cover}
+.z-punch .tbg{animation:zp 4s infinite}.z-push .tbg{animation:zs 4s infinite}.g-warm .tbg{filter:saturate(1.15) sepia(.18) brightness(1.06)}
+@keyframes zp{0%,45%,70%,100%{transform:scale(1)}50%,65%{transform:scale(1.22) translateY(4%)}}
+@keyframes zs{0%{transform:scale(1)}90%{transform:scale(1.18)}100%{transform:scale(1)}}
+.tdemo b{position:absolute;left:6%;right:6%;text-align:center;color:#fff;font:800 7.5cqw/1.15 Outfit,sans-serif;text-shadow:0 .5cqw 2cqw rgba(0,0,0,.55)}
+.tdemo .acc{color:var(--acc)}
+.d-top{top:15%}.d-top2{top:23%}.d-slam{top:14%;font-size:22cqw!important}
+.d-box{top:15%;background:var(--acc);border-radius:3cqw;padding:3cqw;text-shadow:none!important}
+.d-cap{top:60%;font-size:9cqw!important}.d-cap.sm{font-size:6cqw!important;top:57%}
+.d-gloss{font-family:'Lily Script One',cursive!important;background:linear-gradient(180deg,#ffd1ec,#ff7cc8 38%,#ff2d87 62%,#ff6fbf);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-stroke:.4cqw #fff;filter:drop-shadow(0 0 1.5cqw rgba(255,90,180,.9));text-shadow:none!important}.d-hand{font-family:'Caveat',cursive!important;font-weight:700;text-transform:none!important}.d-doo{top:14%;left:auto!important;right:8%!important;font-size:12cqw!important;text-shadow:none!important}
+.d-num{top:56%;font-size:24cqw!important;left:auto!important;right:6%!important;text-align:right!important}
+.d-tag{top:15%;left:22%!important;right:22%!important;background:#fff;color:#111!important;border-radius:99px;padding:2cqw 3cqw;font-size:6cqw!important;text-shadow:none!important}
+.d-list{top:56%;text-align:left!important;font-size:7cqw!important;left:10%!important}
+.d-dm{top:15%;background:#fff;color:#111!important;border-radius:4cqw;padding:3cqw;font-size:6cqw!important;text-align:left!important;text-shadow:none!important}
+.d-prod{top:62%;left:auto!important;right:6%!important;width:40%;background:#fff;color:#111!important;border-radius:3cqw;padding:2.5cqw;font-size:5.5cqw!important;text-shadow:none!important}
+.d-cut{inset:0!important;background:url(looks/talk2.jpg) center/cover}
+.d-mus{top:8%;left:auto!important;right:6%!important;width:auto;font-size:10cqw!important}
+.a1{animation:t1 4s infinite}.a2{animation:t2 4s infinite}.a3{animation:t3 2s infinite}.a4{animation:t4 4s infinite}.a5{animation:t5 4s infinite}
+@keyframes t1{0%,70%{opacity:1;transform:none}78%,100%{opacity:0;transform:translateY(-8%)}}
+@keyframes t2{0%,25%{opacity:0;transform:scale(.4)}33%{opacity:1;transform:scale(1.12)}38%,70%{opacity:1;transform:scale(1)}78%,100%{opacity:0;transform:scale(.8)}}
+@keyframes t3{0%{opacity:0;transform:translateY(10%)}12%,85%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes t4{0%,15%{clip-path:inset(0 0 100% 0)}35%{clip-path:inset(0 0 66% 0)}55%{clip-path:inset(0 0 33% 0)}70%,85%{clip-path:inset(0 0 0 0);opacity:1}100%{opacity:0}}
+@keyframes t5{0%,40%{opacity:0}45%,80%{opacity:1}85%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.tdemo *{animation:none!important}}
+.copyref{margin-top:14px;padding:16px;border-radius:18px;background:var(--sunk)}.copyref input{flex:1;min-width:220px}
+/* review player */
+.sec{margin:8px 0 0}
+.rvlist{display:grid;gap:18px}
+.rv{display:grid;grid-template-columns:minmax(220px,320px) 1fr;gap:20px;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:16px}
+.rv.ok{border-color:#2fb36b}.rv.fix{border-color:#f28c28}
+.rvvid video{width:100%;aspect-ratio:9/16;border-radius:16px;background:#000;display:block;position:sticky;top:12px}
+.rvside{display:flex;flex-direction:column;gap:10px;min-width:0}.rvside h3,.rvside h4{margin:0}.rvside h4{margin-top:6px}
+.plan{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.pl{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:var(--sunk);border:0;border-radius:12px;padding:8px 10px;font:inherit;color:inherit;cursor:pointer}
+.pl:hover,.pl:focus-visible{outline:2px solid var(--ink)}.pl.live{background:var(--pink);color:#fff}.pl.live i{color:#ffe1ee}
+.pl b{display:block;font-weight:700}.pl i{display:block;font-style:normal;color:var(--muted);font-size:14px}
+.tm{font:700 14px/1.6 'DM Mono',monospace;background:var(--ink);color:#fff;border-radius:99px;padding:0 8px;border:0;flex:none;cursor:pointer}
+.notes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.notes li{display:flex;gap:8px;align-items:flex-start}.notes textarea{flex:1;min-height:52px}
+.x{border:0;background:none;font-size:18px;cursor:pointer;color:var(--muted);padding:4px}
+@media(max-width:700px){.rv{grid-template-columns:1fr}.rvvid video{position:static;max-width:320px;margin:auto}}
+/* calendar */
+.calhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wd{font-size:13px;font-weight:700;color:var(--muted);text-align:center;padding:4px 0}
+.day{min-height:96px;background:var(--sunk);border-radius:12px;padding:6px;display:flex;flex-direction:column;gap:4px}
+.day.off{background:none}.day.today{outline:2px solid var(--pink)}
+.day .d{font-size:13px;font-weight:700;color:var(--muted)}
+.post{display:flex;flex-direction:column;border-radius:8px;padding:4px 6px;font-size:12px;line-height:1.25;background:var(--card);border:1.5px dashed var(--muted)}
+.post b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.post i{font-style:normal;color:var(--muted)}
+.post.done{background:var(--pink);border:0;color:#fff}.post.done i{color:#ffe1ee}
+.post.trial{background:#fff36b;color:#2b1d07}.post.trial i{color:#6b5a12}
+.key{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.key .post{display:inline-flex}
+.res{width:100%;border-collapse:collapse;font-size:15px}.res th,.res td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}.res th{font-size:13px;color:var(--muted)}
+.scroll{overflow-x:auto}
+@media(max-width:600px){.day{min-height:64px;padding:4px}.post b{display:none}.post{padding:3px 4px}}
+/* numbers */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.tile .lab{color:var(--muted);font-size:14px}.tile .num{font:800 clamp(26px,3.4vw,40px)/1.1 Syne,sans-serif;color:var(--pink)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#24101c;color:#fff;padding:14px 20px;border-radius:14px;z-index:20;max-width:92vw;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<link rel="stylesheet" href="looks/looks.css">
+<script src="looks/stub.js"></script>
+<script src="looks/faces.js"></script>
+<script src="looks/fonts.js"></script>
+<script src="looks/looks.js"></script>
+<script src="looks/base.js"></script>
+<script src="broll/faces.js" onerror="0"></script>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top">
+    <div><h1>My content studio</h1><p class="sub">Your reels, made for you. Follow the tabs from left to right.</p></div>
+  </div>
+  <nav id="nav" aria-label="Studio steps"></nav>
+</div></header>
+<div class="wrap"><main id="main"></main></div>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script>
+{
+const mmss = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+const tn = k => S.tnotes[k] || [];
+const needsFix = k => (!MADE || +k < MADE.length) && !S.ok[k] && ((S.notes[k] && S.notes[k].trim()) || tn(k).length > 0 || !!S.restyle[k] || S.rebroll[k] != null || !!S.captions[k]);
+const ACTS = [['style', '🎨 Change style'], ['broll', '🎬 Change B-roll'], ['note', '✎ Note for Claude'], ['caption', '💬 Change caption'], ['approve', '✓ Approve for scheduling']];
+let ACT = {};
+const myHooks = () => { const y = EXAMPLES.filter(h => S.hooks[h.id] === 'y').map(h => h.text); return y.length ? y : EXAMPLES.map(h => h.text); };
+const reelCard = (i, shown) => { const ok = !!S.ok[i], fix = needsFix(i), r = MADE && MADE[i], all = window.HIVE_LOOKS || [];
+  const look = all.find(l => l.code === S.restyle[i]) || shown[i % shown.length], hook = r ? (r.hook || r.title || '') : myHooks()[i % myHooks().length], a = ACT[i] || '';
+  const media = r ? `<div class="rvvid"><video src="${esc(r.file)}" ${r.poster ? `poster="${esc(r.poster)}"` : ''} controls playsinline preload="metadata"></video></div>` : (look ? stage(look, i, hook) : frame(LOOKS[i % 4], null, i));
+  const tags = [S.restyle[i] ? '🎨 New style: ' + S.restyle[i] : '', S.rebroll[i] != null ? '🎬 New B-roll' : '', S.notes[i] && S.notes[i].trim() ? '✎ Note' : '', S.captions[i] ? '💬 Caption changed' : ''].filter(Boolean);
+  let panel = '';
+  if (a === 'style') panel = `<label class="pnl"><span>Pick a new style</span><select data-restyle="${i}"><option value="">Keep ${esc(look ? look.code + ' ' + look.name : 'this style')}</option>${all.map(l => `<option value="${l.code}" ${S.restyle[i] === l.code ? 'selected' : ''}>${esc(l.code + ' ' + l.name)}</option>`).join('')}</select></label>`;
+  if (a === 'broll') panel = `<label class="pnl"><span>What should the new clip show? (blank = any other clip)</span><input data-rebroll="${i}" value="${esc(S.rebroll[i] || '')}" placeholder="e.g. me at the beach, coffee, walking" autocomplete="off"></label>`;
+  if (a === 'note') panel = `<label class="pnl"><span>Your note for Claude</span><textarea data-note="${i}" placeholder="e.g. hook text smaller, move it lower, shorter clip">${esc(S.notes[i] || '')}</textarea></label>`;
+  if (a === 'caption') panel = `<label class="pnl"><span>Your caption</span><textarea data-cap="${i}">${esc(S.captions[i] || (r && r.caption) || sampleCap())}</textarea></label>`;
+  return `<div class="reel${ok ? ' ok' : fix ? ' fix' : ''}">${media}<div class="bd">
+    <span class="badge">${ok ? '✓ Approved for scheduling' : fix ? '✎ Changes asked for' : 'Waiting for you'}</span><b>Reel ${i + 1}</b>
+    <p class="hk"><span class="caplab">Hook</span>${esc(hook)}</p>
+    ${look && !r ? `<span class="hint" style="font-size:14px">Style: ${esc(look.code + ' ' + look.name)}</span>` : ''}
+    <div class="cap"><span class="caplab">Caption</span><p>${esc(S.captions[i] || (r && r.caption) || sampleCap())}</p></div>
+    ${tags.length ? `<p class="tags">${tags.map(t => `<span>${esc(t)}</span>`).join('')}</p>` : ''}
+    <label class="actsel"><span class="sr">What do you want to do with reel ${i + 1}?</span><select data-act="${i}"><option value="">Choose ▾</option>${ACTS.map(([v, t]) => `<option value="${v}" ${a === v ? 'selected' : ''}>${v === 'approve' && ok ? '↩ Un-approve' : t}</option>`).join('')}</select></label>
+    ${panel}</div></div>`; };
+const reviewCard = (r, k) => { const ok = !!S.ok[k], fix = needsFix(k);
+  return `<article class="rv${ok ? ' ok' : fix ? ' fix' : ''}" data-rv="${k}">
+    <div class="rvvid"><video src="${esc(r.file)}" ${r.poster ? `poster="${esc(r.poster)}"` : ''} controls playsinline preload="metadata" data-vid="${k}"></video></div>
+    <div class="rvside">
+      <span class="badge">${ok ? '✓ Approved' : fix ? '✎ Needs a change' : 'Waiting for you'}</span>
+      <h3>Reel ${k + 1}</h3>${r.title ? `<p class="hint">${esc(r.title)}</p>` : ''}
+      ${(r.plan || []).length ? `<h4>What Claude built</h4><p class="hint">Tap a line to jump to it.</p><ol class="plan">${r.plan.map((p, j) => `<li><button type="button" class="pl" data-seek="${k}" data-t="${p.t}" data-end="${p.end || p.t + 2}"><span class="tm">${mmss(p.t)}</span><span><b>${esc(p.effect)}</b><i>“${esc(p.words)}”</i></span></button></li>`).join('')}</ol>` : ''}
+      <h4>Your notes</h4>
+      <p class="hint">Pause where you want a change, then tap the button. Your note is pinned to that moment.</p>
+      <button class="btn" type="button" data-addnote="${k}">＋ Add a note at <span data-now="${k}">0:00</span></button>
+      <ul class="notes">${tn(k).map((n, j) => `<li><button type="button" class="tm" data-seek="${k}" data-t="${n.t}">${mmss(n.t)}</button><textarea data-tnote="${k}" data-j="${j}" aria-label="Note at ${mmss(n.t)}" placeholder="e.g. make this smaller, move it lower, different font">${esc(n.text)}</textarea><button type="button" class="x" data-delnote="${k}" data-j="${j}" aria-label="Delete note">✕</button></li>`).join('')}</ul>
+      <div class="cap"><span class="caplab">Caption</span>${editCap === k ? `<textarea data-cap="${k}" aria-label="Caption for reel ${k + 1}">${esc(S.captions[k] || r.caption || '')}</textarea>` : `<p>${esc(S.captions[k] || r.caption || sampleCap())}</p>`}</div>
+      <div class="two"><button class="btn" type="button" data-editcap="${k}">${editCap === k ? 'Done' : '✎ Edit caption'}</button><button class="btn" type="button" data-copycap="${k}">Copy caption</button></div>
+      <div class="two"><button class="btn ${ok ? 'on' : ''}" type="button" data-ok="${k}">${ok ? '✓ Approved' : '✓ Approve'}</button><button class="btn ${fix ? 'on' : ''}" type="button" data-addnote="${k}">✎ Change something</button></div>
+    </div></article>`; };
+// Talking-video styles: our own set (general editing moves, shown on our own sample clip). Students can add more by copying a reel they love.
+const TSTYLES = [
+  {g: 'Hook', id: 'T1', name: 'Top-band title', what: 'Two lines above your head from the first frame: a bold line in your main colour, the twist in your accent colour. Gone by 3 seconds.', demo: '<b class="d-top a1">I bought this for my skin</b><b class="d-top2 a1 acc">but my gut noticed first</b>'},
+  {g: 'Hook', id: 'T2', name: 'Big word slam', what: 'One huge word lands above your head on the first frame (the word your hook hangs on), then shrinks away by 2 seconds.', demo: '<b class="d-slam a2 acc">STOP</b>'},
+  {g: 'Hook', id: 'T3', name: 'Question box', what: 'Your hook question in a solid accent box just under the top, gone by 3 seconds. Clean frame after.', demo: '<b class="d-box a1">Why is nobody talking about this?</b>'},
+  {g: 'Captions', id: 'C1', name: 'Word by word', what: 'One to three words at a time on your chest, white with a soft shadow. Keywords in your accent colour.', demo: '<b class="d-cap a3">nobody <span class="acc">told</span> me</b>'},
+  {g: 'Captions', id: 'C2', name: 'Small line under the chin', what: 'One short line at a time, small, just under your chin. Calm and barely there.', demo: '<b class="d-cap sm a3">no one told me that</b>'},
+  {g: 'Captions', id: 'C3', name: 'No captions', what: 'Clean frame. Only your hook and pop-ups. Good for calm or premium videos.', demo: ''},
+  {g: 'Pop-ups', id: 'P1', name: 'Number pop', what: 'When you say a number, it pops up big in your accent colour beside you, then leaves after a second or two.', demo: '<b class="d-num a2 acc">30%</b>'},
+  {g: 'Pop-ups', id: 'P2', name: 'Fact tag', what: 'A small pill tag lands on the line that proves you know your stuff ("10 yrs a nurse", "mum of 3").', demo: '<b class="d-tag a2">🩺 10 yrs a nurse</b>'},
+  {g: 'Pop-ups', id: 'P3', name: 'Tick list', what: 'When you list things, each one ticks onto the screen as you say it, then the list clears.', demo: '<b class="d-list a4">✓ lighter gut<br>✓ bouncier skin<br>✓ 7 seconds</b>'},
+  {g: 'Pop-ups', id: 'P4', name: 'Message pop', what: 'When you talk about DMs, comments or texts, a little message bubble pops in, then slides away.', demo: '<b class="d-dm a2">💬 wait, how did you do this?</b>'},
+  {g: 'Pop-ups', id: 'P5', name: 'Product card', what: 'When you name the product, a small card with its name pops in beside it. Never over the label.', demo: '<b class="d-prod a2">Collagen Restore</b>'},
+  {g: 'Motion', id: 'M1', name: 'Punch-in on the punchline', what: 'A quick zoom in on the key word or punchline, then back out. Never on every cut.', demo: '', cls: 'z-punch'},
+  {g: 'Motion', id: 'M2', name: 'Slow push-in', what: 'The shot slowly pushes in while you build up to the big line.', demo: '', cls: 'z-push'},
+  {g: 'Motion', id: 'M3', name: 'B-roll cutaways', what: 'Your B-roll covers jump cuts and shows what you are talking about, while your voice keeps going.', demo: '<b class="d-cut a5"></b>'},
+  {g: 'Finish', id: 'F1', name: 'Music under your voice', what: 'A quiet song from the Edits music library that dips when you talk.', demo: '<b class="d-mus">🎵</b>'},
+  {g: 'Finish', id: 'F2', name: 'Warm, bright grade', what: 'A gentle warm, bright colour that still looks like your phone, not a filter.', demo: '', cls: 'g-warm'}];
+const allTS = () => TSTYLES.concat(MYSTYLES.map((m, i) => ({g: 'Copied from reels you love', id: 'R' + (i + 1), name: m.name, what: m.what || '', demo: '', from: m.from})));
+const tsCard = t => { const on = S.tstyles.includes(t.id);
+  return `<div class="ts${on ? ' on' : ''}"><div class="tdemo ${t.cls || ''}"><div class="tbg"></div>${t.demo}${t.from ? '<b class="d-tag" style="top:40%">✨ your copied style</b>' : ''}</div>
+    <div class="bd"><span class="code">${t.id}</span><b>${esc(t.name)}</b><p class="hint">${esc(t.what)}</p>${t.from ? `<p class="hint">From: ${esc(t.from)}</p>` : ''}
+    <button class="pick" type="button" data-ts="${t.id}" aria-pressed="${on}">${on ? '✓ In my mix' : '+ Add to my mix'}</button></div></div>`; };
+const tsMine = () => allTS().filter(t => S.tstyles.includes(t.id));
+const talkStyles = () => { const n = S.tstyles.length, gs = [...new Set(allTS().map(t => t.g))];
+  return `<section class="card"><h2>Your talking-video styles</h2>
+    <p class="hint">Pick 4 to 6. Claude uses them on the words they belong to: a number pops when you say it, the zoom hits your punchline. <b>${n} picked</b>${n > 6 ? ' (that\'s a lot, it may look busy)' : ''}.</p>
+    ${gs.map(g => `<h3>${esc(g)}</h3><div class="tsgrid">${allTS().filter(t => t.g === g).map(tsCard).join('')}</div>`).join('')}
+    <div class="copyref"><h3>Copy a style from a reel you love</h3>
+      <p class="hint">Paste a link to a reel or TikTok whose editing you love. Claude watches it, works out the style (hook, captions, pop-ups, pace, colours) and adds it here as your own style. It learns the style, it never copies their video, words or branding.</p>
+      <div class="row"><input type="url" id="refUrl" value="${esc(S.refUrl)}" placeholder="https://www.instagram.com/reel/…" autocomplete="off" aria-label="Link to a reel you love">${copyBtn('copystyle', 'Copy: learn this style')}</div></div></section>`; };
+const VIEWS = [['start', 'Start here'], ['hooks', 'Hooks'], ['styles', 'Styles'], ['reels', 'Watch reels'], ['trial', 'Trial reels'], ['numbers', 'Calendar']];
+const LOOKS = [
+  {id: 'L1', name: 'Hook + line under', what: 'White hook in the middle, a smaller pink line just under it.', w: 'nobody told me my 40s would be this fun', p: 'turns out i\'m hilarious', top: 30},
+  {id: 'L2', name: 'Text up top', what: 'Everything sits high in the sky or ceiling, so the clip below stays clear.', w: 'me after one school email', p: 'done.', top: 13},
+  {id: 'L3', name: 'Two-beat swap', what: 'White line for the first 3 seconds, then a big pink punchline takes its place.', w: 'they said i was too old', p: 'watch me.', two: true},
+  {id: 'L4', name: 'Long hook', what: 'For longer hooks: a bigger headline, smaller support lines, pink line last. Never one block of text.', w: 'nobody warned me about this part of my 40s', s: 'getting paid to film my morning coffee', p: 'not even joking', top: 24}
+];
+// Example hooks taken from Mia's real research (13 Dec 2026). A student's own 50 replace these.
+const EXAMPLES = [
+  {id: 'e1', text: 'Nobody is more stressed than a woman who knows she has potential but feels completely confused about her next move', src: 'Viral reel, 11.3M views'},
+  {id: 'e2', text: 'Tupperware has arrived at the Reject Shop', src: '@markdownaddictsaustralia, 2M views'},
+  {id: 'e3', text: 'How much Facebook paid for 1.4M views', src: '@amycoul.money, 69k views'}
+];
+// What each pink button copies: a full prompt the student pastes into her Claude chat.
+const RULES = `
+My rules (save these to your memory and follow them every time):
+- Keep your replies to me short. If you need something, lead with the one question.
+- Never invent facts, results, numbers or personal details about me. If a hook or caption needs one, write [real fact] and ask me.
+- My B-roll folder is read only: never move, rename or delete anything. Never use AI-generated footage of me.
+- Reels: about 10 seconds. ONE clip per reel. The clip must match the words. Use a big mix of clips and don't use the same clip twice. Normal speed (slow motion only if a clip is too short).
+- Cut any moment where I look at the camera, and check the last second of every clip.
+- FACE RULE (beats every style): text NEVER covers my face, hair or the main action, at any moment of the clip. A style's text positions are a starting point only: before placing text, check where my face is across the WHOLE clip (it moves), then move the whole text group up or down into the calmest empty space (wall, ceiling, sky, my top). If there's no clear space, pick a different clip. Check this again frame by frame after building.
+- Text also stays clear of the Instagram and Facebook buttons: nothing in the top 14% or bottom 30% of the frame, and inside the middle 82% across.
+- SPACING: lines that belong together sit together as one tight group, with small even gaps (about one letter-height). Never scatter words across the frame or leave big empty gaps between lines of one message.
+- The white line is the most important and biggest. The accent line is smaller and one line. Two fonts only. Even gaps and balanced lines, never one big block of text, no one lonely word on a line.
+- Music: reels for scheduling get a song from the Edits app's music library (try its trending tab), a DIFFERENT song on every reel. Reels for trial reels get NO music: I add a trending song in the Instagram app with Add audio, because you can't see Instagram's trending sounds.
+- Captions: follow my caption rule (it comes with every message I send you).
+- Check every finished reel frame by frame before you show me: no text cut off, accent on one line, no camera glance, about 10 seconds.
+- Never swap or replace reels I'm reviewing. Add new ones without moving the others.
+- No Canva graphics.`;
+const myLooks = () => { const ls = (window.HIVE_LOOKS || []).filter(l => S.looks.includes(l.code)); const m = fm(), x = fa(), f = 'My fonts in the Edits app: main text ' + m.n + ' (' + m.e + '), accent ' + x.n + ' (' + x.e + '). Use exactly these two, nothing else.\n'; return f + (ls.length ? 'My styles (copy how each looks, in Edits, in my colours: main ' + S.main + ', accent ' + S.acc + '):\n' + ls.map(l => '- ' + l.code + ' ' + l.name + ': ' + l.what + (l.code === 'HV12' ? ' Big cover word: ' + (S.coverWord || 'FORTY').toUpperCase() + '. Date line goes straight under it.' : '')).join('\n') : 'I have not picked styles yet: use a mix of clean, simple looks.'); };
+const CMD = {
+  setup: {label: 'set up my studio', text: () => `Set up my content studio.
+1. Ask me, one short question at a time: my Instagram handle, my niche, and where my B-roll folder is on this Mac.
+2. Read every clip in that folder and save a list: file name, length, what happens in it, where faces are, and any moment I look at the camera.
+3. Pick 4 of my best clips. Make a short, muted, small preview of each (about 5 seconds, vertical) and put them in my studio as broll/1.mp4 to broll/4.mp4, plus a small file broll/mine.json containing {"mine": true}, and broll/faces.js: window.MY_FACES = {"1": "...", ..., "4": "..."}, one face map per preview clip (50 rows x 10 columns of digits 0 to 9, how often a face or hair is in each cell across the whole clip, made with Apple Vision face detection), so the previews keep text off my face. That switches the previews from the sample clips to MY B-roll.
+4. Check the Edits desktop app is connected to you. If it isn't, tell me the steps to connect it.
+5. Tell me when you're done, in one line.
+${capRule()}
+${RULES}`},
+  hooks: {label: 'find my hooks', text: () => `Find my hooks.
+1. In your built-in browser (I'm signed in to Instagram there), look at reels going viral in my niche: search my niche's hashtags and open the Reels tab of the top creators in it, where the view counts show. Read gently: a handful of profiles at a human pace.
+2. Skip talking-head videos. Note the top reels: the words on screen, the view count and the account.
+3. Write ${S.nHooks} hooks for me. Base each one on one real post and show its account and view count. Plain, casual words that name real things (apps, stores, amounts). Use FOMO, curiosity and calling out "you", with humour. No clever twist punchlines.
+4. Put all ${S.nHooks} on my studio's Hooks tab so I can tick the ones I like.
+${capRule()}
+${RULES}`},
+  make: {label: 'make my reels', text: () => `Make my reels.
+1. Make ${S.nReels} reels from the hooks I ticked (the ones you haven't made yet), using the styles I picked in my studio. Spread my picked styles randomly across them. Copy each style's animation and fonts, but place its text by my FACE RULE for that clip, not the preview's spot.
+${myLooks()}
+${S.reelFor === 'trial' ? '2. These are for TRIAL REELS: put NO music in them. I add a trending song in the Instagram app.' : '2. These are for SCHEDULING to Meta: add a different song to each from the Edits app music library (try its trending tab).'}
+3. For each hook, pick the B-roll clip that best matches the words, and build the reel in the Edits desktop app in my colours.
+4. Write a caption for each one.
+5. Put the finished reels and captions on my studio's Watch reels tab.
+PUT THEM IN MY STUDIO so I can watch and review them there: for each finished video save a small copy (540 wide, under 25 MB) as made/N.mp4 and a still as made/N.jpg (N = 1, 2, 3…) in my studio, and write made/reels.json like this, then republish my studio and tell me to open the Watch reels tab:
+{"reels": [{"n": 1, "file": "made/1.mp4", "poster": "made/1.jpg", "title": "the hook", "src": "where the full-size file is on my Mac", "caption": "the caption", "plan": [{"t": 0, "end": 2.8, "words": "what I say", "effect": "what you added"}]}]}
+${capRule()}
+${RULES}`},
+  talk: {label: 'edit my talking videos', text: () => `Edit my talking videos.
+1. Ask me where my TALKING videos folder is. It's a different folder from my B-roll (I can drag it into this chat). Read only: never move or delete anything.
+2. For each video: transcribe it. If I said a line more than once, keep the cleanest take. Cut every pause, stumble, um, false start and repeat. Keep my words in order and keep my meaning. Make it as short as my message needs.
+3. Build each one in the Edits desktop app, vertical 9:16, in my fonts and colours. Use one of my ticked hooks if it fits what I say, otherwise my own first line.
+4. Plan every effect from the transcript BEFORE you build, and time each one to the words it belongs to. Nothing sits on screen for the whole video:
+   - Hook style: on screen from the very first frame, gone by about 3 seconds.
+   - Pop-ups, count-ups, notifications, arrows and ticks from my styles: each lands on the exact line it illustrates (a number when I say the number, a DM when I talk about messages), stays about 1 to 2 seconds, then leaves.
+   - Punch-ins and zooms: on the key word or the punchline, not on every cut.
+   - Captions follow my speech, a few words at a time, and stay off my face.
+   - Space them out: at most one effect at a time, with plain talking between them, so it never looks busy.
+   - Every text and effect obeys my FACE RULE at the moment it's on screen (I move, so check that moment, not the first frame).
+   Keep the plan as a list (start time, end time, the words, the effect). It shows next to the video in my studio.
+5. Add B-roll from my B-roll folder only where it helps: to hide a jump cut, or to show what I'm talking about. The clip must match my words. Keep my face on screen while I say the hook.
+${S.reelFor === 'trial' ? '6. These are for TRIAL REELS: no music. I add a trending song in the Instagram app.' : '6. These are for SCHEDULING: add a quiet song from the Edits app music library under my voice, a different one on each video. My voice must stay clear.'}
+7. Write a caption for each one and put the finished videos and captions on my studio's Watch reels tab.
+For talking videos, the 10-second and one-clip rules don't apply, and I'm meant to look at the camera. Every other rule below does.
+EDIT RULES (follow every one, they beat your defaults):
+CUTTING
+- Tight: about 0.1 s between sentences. No dead air, no breaths between lines, no "um", no false starts, no repeated takes (keep the last clean one; check the very end too, where the CTA is).
+- Never cut inside a word: wait for soft endings (s, t, k, f) to finish before a cut, and never cut a pause shorter than 0.2 s inside a sentence. Check the hook word by word in the finished video.
+- Never show me reaching for the phone to start or stop recording.
+- Keep the energy up: if I hold one shot for more than about 4 seconds with nothing changing, add a punch-in, a B-roll cutaway or a pop-up there.
+META SAFE ZONES (9:16, 1080x1920)
+- Top 14% clear (nothing above y 270): my name and the Reels label sit there.
+- Bottom 35% clear (nothing below y 1250): the caption, buttons and music bar sit there.
+- 6% clear on each side, and keep the right side extra clear from the middle down (like, comment, share icons).
+- Hook text sits in the upper third, just under y 270. Captions sit around y 1000 to 1200, on my chest under my chin.
+- Text never covers my face (eyes, nose, mouth) or a product's label or logo. If my face and the safe zone clash, move ME (punch in and shift the frame), not the text onto my face.
+CAPTIONS
+- One to three words at a time, white with a soft shadow, no thick outline. Keywords in my accent font or colour. They follow my speech exactly.
+- Keep every text to one or two lines. If it wraps more, make it smaller or shorter.
+- Only use my accent font where it's easy to read on my background. On a busy or light background use my main font in my accent colour instead.
+EFFECTS AND STYLE
+- Use 4 to 6 effects across the whole video, from the styles I picked. Same job, same treatment every time (if one number pops up big and pink, every number does).
+- Leave talking-only breathers between effects.
+- No flash, shake, glitch or light-leak transitions unless I picked a style that uses them.
+B-ROLL
+- Only where it literally matches what I'm saying, in story order, each clip used once where possible. No random clips.
+- Never a clip where I glance at the camera, fumble the product or look down. Check frame by frame.
+- Over B-roll, my voice keeps going. Never show my mouth moving to a different line.
+SOUND AND PICTURE
+- Even out my voice so every line is the same loudness. Music (if any) sits well under my voice and dips when I talk. Mix to about -14 LUFS.
+- If my footage is HDR (10-bit), convert it to normal video (bt709) first so it doesn't look grey.
+- Export 1080x1920 at my footage's frame rate. Edits can only save into my Movies folder: export there, then copy the file where it belongs.
+- Blur family photos or anything private in the background (addresses, names, screens).
+CHECK BEFORE YOU SHOW ME
+- Look at one frame from every effect and every section, at the moment it's on screen. Check: face clear, inside the safe zone, one or two lines, readable. Fix anything that fails.
+- Watch it all the way through. Then tell me what you checked by looking at frames, and anything you couldn't check.
+MY TALKING-VIDEO STYLES (use these, timed to the words they belong to):
+${tsMine().map(t => '- ' + t.id + ' ' + t.name + ': ' + t.what).join('\n') || '- none picked: suggest 4 to 6 and ask me'}
+${myLooks()}
+PUT THEM IN MY STUDIO so I can watch and review them there: for each finished video save a small copy (540 wide, under 25 MB) as made/N.mp4 and a still as made/N.jpg (N = 1, 2, 3…) in my studio, and write made/reels.json like this, then republish my studio and tell me to open the Watch reels tab:
+{"reels": [{"n": 1, "file": "made/1.mp4", "poster": "made/1.jpg", "title": "the hook", "src": "where the full-size file is on my Mac", "caption": "the caption", "plan": [{"t": 0, "end": 2.8, "words": "what I say", "effect": "what you added"}]}]}
+${capRule()}
+${RULES}`},
+  copystyle: {label: 'learn a style from a reel', text: () => `Learn the editing style of a reel I love and add it to my studio.
+Reel: ${S.refUrl || '[paste the link here]'}
+1. Open it in your built-in browser and watch it. Take frames every half second through the first 10 seconds, then every second after.
+2. Write a short style card: the hook (where, how long, how it moves), captions (size, colour, how many words, where), pop-ups and when they land, zooms and cuts (how often), colours, fonts (the closest ones in the Edits app), pace, and music.
+3. Learn the style, don't copy the video: never use their words, footage, logos, name or branding.
+4. Give it a short name. Add it to data/mystyles.json in my studio like this (keep any that are already there), then republish my studio:
+{"styles": [{"name": "short name", "from": "the link", "what": "one or two plain sentences: what it looks like and when each part lands"}]}
+5. Tell me in one line that it's on my Watch reels tab under "Copied from reels you love".
+${RULES}`},
+  fixes: {label: 'fix my reels', text: () => `Fix these reels in my studio. Change ONLY what I asked, keep everything else the same, and put the new version back on my Watch reels tab in the same spot.
+${Object.keys(S.notes).filter(k => S.notes[k] && !S.ok[k]).map(k => '- Reel ' + (+k + 1) + ': ' + S.notes[k]).join('\n')}
+${capRule()}
+${RULES}`},
+  meta: {label: 'send my approvals', text: () => { const ok = Object.keys(S.ok).filter(k => S.ok[k] && (!MADE || +k < MADE.length)).map(Number).sort((x, y) => x - y), fx = [...new Set(Object.keys(S.notes).concat(Object.keys(S.tnotes), Object.keys(S.restyle), Object.keys(S.rebroll), Object.keys(S.captions)))].filter(needsFix).map(Number).sort((x, y) => x - y), fileOf = k => MADE && MADE[k] ? ' (' + MADE[k].file + (MADE[k].src ? ', original: ' + MADE[k].src : '') + ')' : '';
+    const cap = k => S.captions[k] ? ' (caption as I edited it: "' + S.captions[k] + '")' : '';
+    return `Here are my approvals from my Watch reels tab.
+Approved: ${ok.length ? ok.map(k => 'Reel ' + (k + 1) + fileOf(k) + cap(k)).join(', ') : 'none yet'}.
+${fx.length ? 'Fix these first (change ONLY what I asked, keep the rest, put the new version back in the same spot and show me):\n' + fx.map(k => '- Reel ' + (k + 1) + fileOf(k) + ':' + (S.restyle[k] ? ' Change the style to ' + S.restyle[k] + ' ' + ((window.HIVE_LOOKS || []).find(l => l.code === S.restyle[k]) || {}).name + '.' : '') + (S.rebroll[k] != null ? ' Use a different B-roll clip' + (S.rebroll[k].trim() ? ' that shows: ' + S.rebroll[k].trim() : '') + '.' : '') + (S.captions[k] ? ' Use my new caption: "' + S.captions[k] + '".' : '') + (S.notes[k] ? ' ' + S.notes[k] : '') + tn(k).filter(n => n.text.trim()).map(n => '\n    at ' + mmss(n.t) + ': ' + n.text.trim()).join('')).join('\n') + '\n' : ''}${S.reelFor === 'trial' ? `These are TRIAL REELS, so don't schedule them. When I open this chat on my phone and say "send me a reel", send me one approved video and its caption, about 2 a day.` : `Schedule the approved reels to Meta now:
+1. Open Meta Business Suite in your built-in browser. Check it's on MY Instagram and Facebook account before you do anything.
+2. Schedule each approved reel to Instagram and Facebook with its caption, one a day from tomorrow.
+3. You can't pick files on my computer. When the upload window opens, stop and tell me the exact file name to pick, then carry on when I say done.
+4. Show me the list of what's scheduled when you finish.`}
+${capRule()}
+${RULES}`; }},
+  numbers: {label: 'check my results every day', text: () => `Set up a daily results check for my studio's Calendar tab.
+1. Use the Claude desktop app's scheduled tasks to make a task called "Studio results" that runs every day at 9am. Then run it once now.
+2. What the task does each time:
+   - Open Meta Business Suite in your built-in browser (I'm signed in there). Check it's MY Instagram and Facebook account.
+   - Read every reel I posted in the last 60 days, and everything scheduled in the Planner.
+   - For each one: the date, the first line of its caption, whether it's posted or scheduled, whether it was a trial reel, and its views, likes, comments, saves, shares and follows.
+   - Read my Instagram followers and Facebook followers.
+   - Save it in my studio as data/posts.json in this shape, then republish my studio:
+     {"updated": "YYYY-MM-DD", "followers": {"ig": 0, "fb": 0}, "posts": [{"date": "YYYY-MM-DD", "title": "first caption line", "status": "posted or scheduled", "trial": false, "views": 0, "likes": 0, "comments": 0, "saves": 0, "shares": 0, "follows": 0}]}
+3. Only use numbers Meta shows. If a number isn't there, leave it out. Never guess.
+4. Tell me in one line when it's set up.
+${RULES}`}
+};
+
+let S = {hooks: {}, looks: [], captions: {}, ok: {}, notes: {}, tnotes: {}, restyle: {}, rebroll: {}, tstyles: ['T1', 'C1', 'P1', 'M1'], refUrl: '', dm: '', kw: '', gift: '', fMain: '', fAcc: '', kind: 'broll', nHooks: 20, nReels: 5, reelFor: 'schedule', main: '#FFFFFF', acc: '#FF64C4', setup: false, made: false};
+try { S = {...S, ...JSON.parse(localStorage.getItem('studio') || '{}')}; } catch (e) {}
+S.looks = (S.looks || []).filter(x => /^HV\d+$/.test(x));
+const save = () => { try { localStorage.setItem('studio', JSON.stringify(S)); } catch (e) {} };
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
+const view = () => { const h = location.hash.slice(1); return VIEWS.some(v => v[0] === h) ? h : 'start'; };
+const liked = () => Object.values(S.hooks).filter(v => v === 'y').length;
+const done = {start: () => S.setup, hooks: () => liked() > 0, styles: () => S.looks.length > 0, reels: () => S.made, trial: () => false, numbers: () => !!CAL};
+
+function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 4200); }
+async function copy(key) {
+  const text = CMD[key].text();
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) { const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); try { document.execCommand('copy'); } catch (e2) {} t.remove(); }
+  toast('Copied “' + CMD[key].label + '”. Now paste it into your Claude chat and press Enter.');
+}
+const pick = (k, opts) => `<span class="seg">${opts.map(o => { const [v, t] = Array.isArray(o) ? o : [o, o]; return `<button type="button" data-set="${k}" data-v="${v}" aria-pressed="${S[k] == v}">${esc(t)}</button>`; }).join('')}</span>`;
+const copyBtn = (key, label, cls) => `<button class="btn go ${cls || ''}" type="button" data-copy="${key}">${esc(label)}</button>`;
+
+const metaSticker = `<div class="sticker"><h3>Scheduling to Meta? Read me!</h3>
+  <p>Claude opens Meta Business Suite and fills everything in for you. But Claude <b>can't pick files on your computer.</b></p>
+  <ol><li>When the <b>Upload</b> / <b>Add video</b> window pops up, <b>you click it</b>.</li><li>Choose the reel file Claude tells you.</li><li>Tell Claude “done”, and it carries on.</li></ol></div>`;
+const trialSticker = `<div class="sticker pink"><h3>Want to post these as trial reels?</h3>
+  <ol><li>Open the <b>Claude app on your phone</b> and go to <b>this same chat</b>.</li>
+  <li>Type <b>send me a reel</b>. Claude sends you the video and its caption.</li>
+  <li>Save the video, then open the <b>Instagram app</b> and upload it.</li>
+  <li>Tap <b>Add audio</b> and pick a <b>trending song</b>. (Claude can't see Instagram's trending sounds, so the song is your pick.)</li>
+  <li>On the share screen, turn on the <b>Trial</b> toggle. Paste the caption and share.</li></ol>
+  <p>About <b>2 a day</b>. Trial reels go from the Instagram app on your phone, not from your computer.</p></div>`;
+
+// Preview B-roll: broll/1.mp4 to broll/4.mp4. Free placeholder clips ship with the studio;
+// "set up my studio" swaps them for short muted clips from the student's own folder. Missing file = plain gradient.
+const SAMPLE = ['studio', 'bestie', 'c24', 'c26'];
+let mine = false; // true once broll/mine.json exists (set up my studio writes it)
+const src = (i, sample) => mine ? `broll/${(i % 4) + 1}.mp4` : `looks/${sample || SAMPLE[i % 4]}.mp4`;
+const note = () => mine ? '' : '<span class="samp">Sample B-roll. Yours shows here once you connect your folder.</span>';
+const clip = i => `<video src="${src(i)}" muted autoplay loop playsinline preload="metadata" aria-hidden="true" data-b></video>`;
+let secPick = 'all', editCap = -1, calOff = 0, CAL = null, MADE = null, MYSTYLES = [];
+// Example calendar until Claude's daily check writes data/posts.json. Dates are relative to today; numbers are made-up examples, shown with an Example note.
+const EXAMPLE_CAL = () => { const d = n => { const t = new Date(); t.setDate(t.getDate() + n); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); };
+  const P = (o, title, status, trial, v) => ({date: d(o), title, status, trial, ...(v ? {views: v[0], likes: v[1], comments: v[2], saves: v[3], shares: v[4], follows: v[5]} : {})});
+  return {followers: {ig: 1284, fb: 312}, posts: [P(-9, 'me at 40 learning brands pay for this', 'posted', false, [2140, 96, 14, 22, 9, 6]), P(-7, 'nobody told me my 40s would be this fun', 'posted', true, [5310, 240, 31, 58, 27, 19]),
+    P(-5, 'what I thought my 40s would look like', 'posted', false, [1720, 71, 8, 12, 4, 3]), P(-3, 'the job nobody told me about', 'posted', false, [3460, 152, 22, 41, 18, 11]), P(-1, 'me after one school email', 'posted', true, [980, 44, 6, 5, 2, 1]),
+    P(1, 'a normal day in my 40s', 'scheduled', false), P(2, 'paid to try things', 'scheduled', false), P(4, 'hi, this is me', 'scheduled', false)]}; };
+const capRule = () => 'My caption rule: 4 to 8 short lines in my voice. A first line that hooks, then real value (real steps, real apps, real examples, nothing made up), then ' +
+  (S.dm === 'yes' && S.kw ? 'end with: Comment ' + S.kw.toUpperCase() + ' and I\'ll DM you ' + (S.gift || 'my free guide') + '.' : 'end with a question that gets people commenting (I don\'t have an auto-DM set up, so no comment keyword).') +
+  ' Then 3 to 5 hashtags that fit my niche (no spammy or banned ones). No links.';
+const sampleCap = () => 'nobody told me my 40s would be this fun 😂\n\nI spent years thinking it was too late to start something new. Turns out the camera doesn\'t care how old you are.\n\nSave this for the next time you need the push.\n\n' +
+  (S.dm === 'yes' && S.kw ? 'Comment ' + S.kw.toUpperCase() + ' and I\'ll DM you ' + (S.gift || 'my free guide') + ' 💌' : 'What\'s one thing you started after 40? Tell me below 👇') + '\n\n#over40 #contentcreator #midlifewomen #ugccreator';
+
+// Looks are drawn the same way as the Hive Hub Collective dashboard: a placeholder now, the real stage after render (mountStages).
+const fontSel = (id, lab, cur) => `<label for="${id}"><span>${lab}</span><select id="${id}">${Object.entries(window.EDITS_FONTS || {}).map(([t, l]) => `<optgroup label="${esc(t)}">${l.map(f => `<option${f[0] === cur.n ? ' selected' : ''}>${esc(f[0])}</option>`).join('')}</optgroup>`).join('')}</select></label>`;
+const stage = (l, i, hook) => `<div class="stg" data-code="${l.code}" data-i="${i}"${hook ? ` data-hook="${esc(hook)}"` : ''}></div>`;
+function el(tag, attrs) { const e = document.createElement(tag); for (const k in (attrs || {})) { const v = attrs[k]; if (v == null || v === false) continue;
+  if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else if (v === true) { e.setAttribute(k, ''); e[k] = true; } else e.setAttribute(k, v); } return e; }
+const DEFAULT_FONTS = {main: 'Classic', accent: 'Dakota Rough'};
+function fontInfo(n) { for (const [t, l] of Object.entries(window.EDITS_FONTS || {})) { const f = l.find(x => x[0] === n); if (f) return {tab: t, n: f[0], e: f[1], g: f[2], exact: !!f[3]}; } return {n, e: n, g: 'Outfit', exact: false}; }
+const fm = () => fontInfo(S.fMain || DEFAULT_FONTS.main), fa = () => fontInfo(S.fAcc || DEFAULT_FONTS.accent);
+const loaded = new Set(['Outfit', 'Permanent Marker', 'Instrument Serif', 'Caveat Brush', 'DM Mono', 'Courier Prime', 'Special Elite', 'Alfa Slab One', 'Bowlby One', 'DM Sans', 'Syne']);
+function loadFont(g) { if (!g || loaded.has(g)) return; loaded.add(g); document.head.append(el('link', {rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=' + g.replace(/ /g, '+') + '&display=swap'})); }
+const brand = () => { const m = fm(), a = fa(); loadFont(m.g); loadFont(a.g); return {'--main': S.main, '--accent': S.acc, '--box': S.acc, '--fw': "'" + m.g + "'", '--fp': "'" + a.g + "'"}; };
+function lookStage(l, i, hook) {
+  const n = (i % 4) + 1, own = mine && !l.fixed;
+  const mkv = (c, cls) => { const v = el('video', {src: own ? 'broll/' + n + '.mp4' : 'looks/' + c + '.mp4', class: cls || null, muted: true, autoplay: true, loop: true, playsinline: true, preload: 'metadata', 'aria-hidden': 'true'}); v.muted = true;
+    v.addEventListener('error', () => v.remove()); if (l.slow) v.addEventListener('loadedmetadata', () => { v.playbackRate = .75; }); return v; };
+  if (own) l = {...l, paper: false, canvas: false, clip2: null};
+  const v = mkv(l.clip, l.vclass), st = el('div', {class: 'stage' + (l.clip2 ? ' split' : '')}); st.append(v);
+  if (l.clip2) st.append(mkv(l.clip2, 'v2'));
+  if (l.paper) { st.style.cssText = 'background:#f3f1f3;background-image:linear-gradient(rgba(120,120,140,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(120,120,140,.16) 1px,transparent 1px);background-size:7.5cqw 7.5cqw'; v.style.cssText = 'inset:auto;left:22%;top:31%;width:52cqw;height:52cqw;border-radius:50%;object-fit:cover;border:1cqw solid #fff;box-shadow:0 1.5cqw 4cqw rgba(0,0,0,.25)'; }
+  if (l.canvas) { st.style.background = 'var(--box)'; v.style.cssText = 'inset:auto;left:14%;top:24%;width:72%;height:62%;border:1.4cqw solid #fff;border-radius:3cqw;box-shadow:0 2cqw 6cqw rgba(0,0,0,.3)'; }
+  if (l.letterbox) { st.style.background = '#000'; v.style.cssText = 'inset:auto;left:0;top:34%;width:100%;height:32%;object-fit:cover;object-position:50% 35%'; }
+  if (l.vclass === 'vshrink') st.style.background = 'radial-gradient(#3a2430,#0d0609)';
+  if (!l.canvas && !l.paper && !l.letterbox) st.append(el('div', {class: 'shade'}));
+  const ov = el('div', {class: 'ovl', 'aria-hidden': 'true'}); ov.innerHTML = l.ovl || ''; ov.querySelectorAll('[data-cover]').forEach(x => { x.textContent = (S.coverWord || 'FORTY').toUpperCase(); }); st.append(ov);
+  if (hook) putHook(st, ov, hook);
+  if (l.cut && !own) { const c = el('video', {src: l.cut, class: 'cut', muted: true, autoplay: true, loop: true, playsinline: true, preload: 'auto', 'aria-hidden': 'true'}); c.muted = true;
+    c.addEventListener('error', () => c.remove()); ov.prepend(c);
+    v.addEventListener('timeupdate', () => { if (Math.abs(c.currentTime - v.currentTime) > .06) c.currentTime = v.currentTime; }); }
+  if (!own || l.fixed) st.insertAdjacentHTML('beforeend', '<span class="samp">Sample B-roll. Yours shows here once you connect your folder.</span>');
+  for (const [k, val] of Object.entries(brand())) st.style.setProperty(k, val);
+  const faces = own ? (window.MY_FACES || {})[String(n)] : (window.HIVE_FACES || {})[l.clip];
+  if (!l.paper && !l.canvas && !l.clip2 && !l.fixed) whenLaid(st, () => placeText(st, ov, faces));
+  return st;
+}
+// Put the student's own hook into a style preview: keep the style's text boxes, swap their words for hers, shrink to fit.
+function putHook(st, ov, hook) {
+  const own = e => [...e.childNodes].some(c => c.nodeType === 3 && c.textContent.trim()); let leaves = [...ov.querySelectorAll('*')].filter(e => own(e) && !e.closest('svg') && e.dataset.cover == null && !e.classList.contains('samp')); leaves = leaves.filter(e => !leaves.some(o => o !== e && o.contains(e)));
+  if (!leaves.length) return; const words = hook.trim().split(/\s+/), n = leaves.length, orig = leaves.map(e => e.textContent.trim().length);
+  let parts;
+  if (n === 1 || words.length <= n) parts = n === 1 ? [words.join(' ')] : leaves.map((_, j) => words[j] || '');
+  else { const head = words.slice(0, -1), per = Math.ceil(head.length / (n - 1)); parts = leaves.map((_, j) => j === n - 1 ? words[words.length - 1] : head.slice(j * per, (j + 1) * per).join(' ')); }
+  leaves.forEach((e, j) => { e.textContent = parts[j]; if (!parts[j]) e.style.display = 'none'; });
+  whenLaid(st, () => leaves.forEach((e, j) => { const f = Math.max(.38, Math.min(1, Math.sqrt(Math.max(orig[j], 4) / Math.max(parts[j].length, 1)))); if (f < 1) e.style.fontSize = (parseFloat(getComputedStyle(e).fontSize) * f) + 'px'; e.style.overflowWrap = 'break-word'; }));
+}
+function mountStages() { const by = Object.fromEntries((window.HIVE_LOOKS || []).map(l => [l.code, l]));
+  document.querySelectorAll('.stg').forEach(p => { const l = by[p.dataset.code]; if (l) p.replaceWith(lookStage(l, +p.dataset.i, p.dataset.hook)); }); }
+function whenLaid(node, fn, n = 0) { if (node.isConnected && node.clientHeight > 20) return fn(); if (n < 120) requestAnimationFrame(() => whenLaid(node, fn, n + 1)); }
+/* Face rule: move the words to the calmest band, away from faces and hair across the whole clip, inside the safe zone (14% to 70%). Face maps: 50 rows x 10 columns, 0 = never a face, 9 = always. */
+function placeText(stage, ov, map) {
+  if (!map || ov.querySelector('[data-keep]')) return;
+  stage.classList.add('measure');
+  const B = stage.getBoundingClientRect(), pct = r => ({x0: (r.left - B.left) / B.width * 100, x1: (r.right - B.left) / B.width * 100, y0: (r.top - B.top) / B.height * 100, y1: (r.bottom - B.top) / B.height * 100});
+  const kids = [...ov.children].map(k => ({k, r: pct(k.getBoundingClientRect()), t: (k.textContent || '').trim().length > 0}));
+  const txt = kids.filter(o => o.t && o.r.y1 - o.r.y0 < 60 && o.r.y1 > o.r.y0);
+  stage.classList.remove('measure');
+  if (!txt.length) return;
+  const U = txt.reduce((u, o) => ({x0: Math.min(u.x0, o.r.x0), x1: Math.max(u.x1, o.r.x1), y0: Math.min(u.y0, o.r.y0), y1: Math.max(u.y1, o.r.y1)}), {x0: 100, x1: 0, y0: 100, y1: 0});
+  const hit = (o, b) => !(o.r.x1 < b.x0 - 2 || o.r.x0 > b.x1 + 2 || o.r.y1 < b.y0 - 2 || o.r.y0 > b.y1 + 2);
+  const movers = kids.filter(o => txt.includes(o) || (!o.t && hit(o, U) && (o.r.x1 - o.r.x0) * (o.r.y1 - o.r.y0) < 2500));
+  const cost = dy => { let c = 0, k0 = Math.max(0, Math.floor(U.x0 / 10)), k1 = Math.min(9, Math.floor((U.x1 - .01) / 10)), n = 0;
+    for (let r = Math.max(0, Math.floor((U.y0 + dy) / 2)); r <= Math.min(49, Math.floor((U.y1 + dy - .01) / 2)); r++) for (let k = k0; k <= k1; k++) { c += +map[r * 10 + k]; n++; }
+    return n ? c / n : 0; };
+  const now = cost(0), inside = U.y0 >= 13 && U.y1 <= 71;
+  if (now <= 2.5 && inside) return;
+  let best = 0, bc = Infinity; const lo = 14 - U.y0, hi = 70 - U.y1;
+  if (hi < lo) return;
+  for (let dy = Math.ceil(lo); dy <= Math.floor(hi); dy++) { const c = cost(dy) + Math.abs(dy) * .03; if (c < bc) { bc = c; best = dy; } }
+  if (inside && cost(best) > now - 1.5) return;
+  movers.forEach(o => { o.k.style.translate = '0 calc(' + best + ' * 1.7778cqw)'; });
+}
+function frame(l, words, i) {
+  const w = words || l, n = i == null ? LOOKS.indexOf(l) : i;
+  const st = `--main:${esc(S.main)};--acc:${esc(S.acc)}`;
+  if (l.two) return `<div class="half" style="${st}"><div class="frame">${clip(n)}<div class="t" style="top:24%"><span class="w">${esc(w.w)}</span></div></div><div class="frame">${clip(n)}<div class="t" style="top:24%"><span class="p" style="font-size:11cqw">${esc(w.p)}</span></div></div></div>`;
+  return `<div class="frame" style="${st}">${clip(n)}<div class="t" style="top:${l.top}%"><span class="w">${esc(w.w)}</span>${w.s ? `<span class="w" style="font-size:4.6cqw;font-weight:500">${esc(w.s)}</span>` : ''}<span class="p">${esc(w.p)}</span></div></div>`;
+}
+
+const V = {
+  start() {
+    const steps = [
+      {k: 'setup', t: 'Connect your B-roll', d: 'Put all your B-roll clips in one folder. Claude asks where it is, then lists every clip and what happens in it. It never moves or deletes anything.', btn: copyBtn('setup', 'Copy: set up my studio'), ok: S.setup},
+      {k: 'hooks', t: 'Pick your hooks', d: 'Claude looks at reels going viral in your niche and writes hooks from real posts (you choose how many). You tick the ones you like.', btn: `<a class="btn" href="#hooks">Go to hooks</a>`, ok: liked() > 0},
+      {k: 'styles', t: 'Pick your styles', d: 'Tap the looks you like. Claude mixes them across your reels so your feed never looks the same.', btn: `<a class="btn" href="#styles">Go to styles</a>`, ok: S.looks.length > 0},
+      {k: 'make', t: 'Make my reels', d: 'B-roll reels: one clip, about 10 seconds, your hook on top. Claude builds them in the Edits app in your colours and fonts, and checks them before you see them.', btn: `<a class="btn" href="#reels">Choose & make</a>`, ok: S.made},
+      {k: 'meta', t: 'Watch, then schedule', d: 'Watch your reels, then press Schedule to Meta. Or post them as trial reels from your phone.', btn: `<a class="btn" href="#reels">Go to my reels</a>`, ok: false}
+    ];
+    const next = steps.findIndex(s => !s.ok);
+    return `<section class="card hero"><div class="card" style="box-shadow:none;border:0;padding:0">
+        <h2>Hey creator</h2>
+        <p class="hint" style="font-size:17px">This is your studio. Claude does the heavy lifting: finding your B-roll, writing hooks from real viral reels, making the reels and getting them scheduled. You just tick, watch and post.</p>
+        <p class="hint"><b>How the buttons work:</b> pink buttons copy a short message. Paste it into your Claude chat and press Enter. That's it.</p>
+      </div><div class="herob"><div class="stack" aria-hidden="true">${['HV01', 'HV58', 'HV12'].map((c, k) => { const l = (window.HIVE_LOOKS || []).find(x => x.code === c); return l ? `<div class="phone">${stage(l, k)}</div>` : ''; }).join('')}</div>${mine ? '' : '<p class="sticky">✨ Sample B-roll. Your own clips show here once you connect your folder.</p>'}</div></section>
+      <ol class="steps">${steps.map((s, i) => `<li class="step${s.ok ? ' done' : ''}${i === next ? ' next' : ''}"><span class="num">${s.ok ? '✓' : i + 1}</span>
+        <div><h3>${esc(s.t)}</h3><p>${esc(s.d)}</p></div><div class="act">${s.btn}</div></li>`).join('')}</ol>`;
+  },
+  hooks() {
+    const n = liked(), seen = Object.keys(S.hooks).length;
+    return `<section class="card"><h2>Your hooks</h2>
+      <p class="hint">Claude studies reels going viral in your niche (on Instagram, signed in as you) and writes as many hooks as you choose. Every hook shows the real post it came from and how many views it got. Nothing is made up. Tick ✓ for the ones you'd post and ✗ for the rest.</p>
+      <div class="row"><label class="choose">How many hooks?${pick('nHooks', [10, 20, 30, 50])}</label>${copyBtn('hooks', 'Copy: find my hooks', 'big')}<span class="hint">${n} liked · ${seen} of ${EXAMPLES.length} checked</span></div>
+      <div class="bar"><i style="width:${seen / EXAMPLES.length * 100}%"></i></div></section>
+      <p class="preview">Examples from real viral posts. Your own 50 show here after Claude's research.</p>
+      <div class="hooks">${EXAMPLES.map(h => { const v = S.hooks[h.id];
+        return `<article class="hook${v === 'y' ? ' yes' : v === 'n' ? ' no' : ''}"><span class="tag">Example</span><q>${esc(h.text)}</q><span class="src">From: ${esc(h.src)}</span>
+          <div class="yn"><button class="btn y" type="button" data-hook="${h.id}" data-v="y" aria-pressed="${v === 'y'}">✓ Love it</button><button class="btn n" type="button" data-hook="${h.id}" data-v="n" aria-pressed="${v === 'n'}">✗ Not for me</button></div></article>`; }).join('')}
+        <div class="ghost">+ the rest of your hooks land here</div></div>`;
+  },
+  styles() {
+    const SEC = window.HIVE_SECTIONS || {}, ALL = window.HIVE_LOOKS || [];
+    const secs = Object.keys(SEC).sort((x, y) => (x === 'house' ? -1 : y === 'house' ? 1 : 0));
+    return `<section class="card"><h2>Your styles</h2>
+      ${mine ? '' : '<p class="sticky">✨ These play on sample B-roll for now. Once you connect your folder (step 1), every look shows on YOUR clips.</p>'}<p class="hint">${ALL.length} looks, each playing on B-roll. Tap the ones you like and Claude mixes them randomly across your reels, so your feed never looks the same. Every look keeps words off faces: Claude checks where your face is in each clip and moves the words to clear space. The previews show the look, not the exact spot.</p>
+      <h3>Your colours and fonts</h3>
+      <div class="cols"><label><input type="color" id="cMain" value="${esc(S.main)}"><span>Main text<small>${esc(S.main)}</small></span></label><label><input type="color" id="cAcc" value="${esc(S.acc)}"><span>Accent<small>${esc(S.acc)}</small></span></label>
+        ${fontSel('fMain', 'Main font', fm())}${fontSel('fAcc', 'Accent font', fa())}</div>
+      <p class="hint">Every font in the Edits app, grouped like the app. Pick one for your main text and one for your accent: Claude uses the exact font in Edits. The previews show it, or the closest free match. ${fm().exact && fa().exact ? '' : 'Right now: ' + [fm(), fa()].filter(f => !f.exact).map(f => esc(f.n) + ' shows as ' + esc(f.g)).join(', ') + '.'}</p>
+      <p class="hint"><b>${S.looks.length ? S.looks.length + ' styles in your mix' : 'No styles in your mix yet'}.</b> Tap a style to add it, tap again to take it out.</p>
+      <div class="chips" role="group" aria-label="Look groups">${[['all', 'All']].concat(secs.map(k => [k, SEC[k][0]])).map(([k, t]) => `<button type="button" data-sec="${k}" aria-pressed="${secPick === k}">${esc(t)}</button>`).join('')}</div></section>
+      ${secs.filter(k => secPick === 'all' || secPick === k).map(k => { const ls = ALL.filter(l => l.sec === k); if (!ls.length) return '';
+        return `<h2 class="secname">${esc(SEC[k][0])}</h2><p class="hint">${esc(SEC[k][1])}</p><div class="lkgrid">${ls.map(l => { const on = S.looks.includes(l.code);
+          return `${l.code === 'HV12' ? '<div class="lkw">' : ''}<button class="lk" type="button" data-look="${l.code}" aria-pressed="${on}">${stage(l, ALL.indexOf(l))}<div class="bd"><span class="code">${l.code}</span><h3>${esc(l.name)}</h3><p>${esc(l.what)}</p><span class="pick">${on ? '✓ In my mix' : '+ Add to my mix'}</span></div></button>${l.code === 'HV12' ? `<label class="cw">Big cover word <input id="coverWord" maxlength="12" value="${esc(S.coverWord || 'FORTY')}"></label></div>` : ''}`; }).join('')}</div>`; }).join('')}
+      ${S.looks.length ? `<div class="nextbar"><a class="btn big" href="#reels">${S.looks.length} picked · Next: make my reels →</a></div>` : ''}`;
+  },
+  reels() {
+    const ALL = window.HIVE_LOOKS || [], mine = ALL.filter(l => S.looks.includes(l.code)), shown = mine.length ? mine : ALL.slice(0, 4);
+    const nOk = Object.keys(S.ok).filter(k => S.ok[k] && (!MADE || +k < MADE.length)).length, nFix = [...new Set(Object.keys(S.notes).concat(Object.keys(S.tnotes), Object.keys(S.restyle), Object.keys(S.rebroll), Object.keys(S.captions)))].filter(needsFix).length;
+    return `<section class="card"><h2>Watch your reels</h2>
+      <p class="hint">Your B-roll reels pop up here with your hook on. Watch each one, then use <b>Choose ▾</b> to change the style, swap the B-roll, leave Claude a note, change the caption, or approve it for scheduling.</p>
+      <div class="row"><label class="choose">How many reels?${pick('nReels', [3, 5, 10, 20])}</label>
+        <label class="choose">They're for${pick('reelFor', [['schedule', 'Scheduling'], ['trial', 'Trial reels']])}</label></div>
+      <div class="row">${copyBtn('make', 'Copy: make my reels', 'big')}</div>
+      <div class="music">🎵 <b>Music:</b> for scheduling, Claude adds a different song to each reel from the Edits app's music library. For trial reels, there's no song in the file: you pick a trending one in the Instagram app with <b>Add audio</b>. Claude can't see Instagram's trending sounds, so that one's yours.</div></section>
+      <section class="card"><h2>Your captions</h2>
+        <p class="hint">Claude writes a full caption for every reel: a hook line, real value, a call to action and 3 to 5 hashtags.</p>
+        <label class="choose">Do you have a free lead magnet or offer set up as an auto-DM?${pick('dm', [['yes', 'Yes'], ['no', 'No']])}</label>
+        ${S.dm === 'yes' ? `<div class="cols"><label for="kw"><span>Comment word</span><input type="text" id="kw" value="${esc(S.kw)}" placeholder="e.g. GUIDE" autocomplete="off"></label><label for="gift"><span>What they get</span><input type="text" id="gift" value="${esc(S.gift)}" placeholder="e.g. my free UGC starter guide" autocomplete="off"></label></div>
+        <p class="hint">Every caption ends with: <b id="ctaLine">Comment ${esc((S.kw || 'WORD').toUpperCase())} and I'll DM you ${esc(S.gift || 'your freebie')}</b>.</p>` : S.dm === 'no' ? '<p class="hint">No problem. Captions end with a question that gets people commenting instead.</p>' : ''}</section>
+      <div class="stickers">${metaSticker}</div>
+      <h2 class="sec">Your reels</h2>${MADE ? '' : `<p class="preview">${mine.length ? 'A preview of each reel in the styles you picked, with your hooks. ' : 'Pick styles on the Styles tab and they show here. '}Your finished reels replace these once Claude has made them.</p>`}
+      <div class="reels">${Array.from({length: MADE ? MADE.length : Math.max(S.nReels, mine.length)}, (_, i) => reelCard(i, shown)).join('')}</div>
+      <section class="card next"><h2>${S.reelFor === 'trial' ? 'Then send them to your phone' : 'Then schedule them'}</h2>
+        <ol class="howto"><li>Watch each reel and read its caption.</li><li>Use <b>Choose ▾</b> on each one: approve the ones you love, or ask for a new style, new B-roll, a new caption or a note.</li><li>Press the pink button and paste it into your Claude chat. ${S.reelFor === 'trial' ? 'Claude fixes any changes, then sends your approved reels to your phone when you ask.' : 'Claude fixes any changes, then schedules every approved reel in Meta.'} One button does both.</li></ol>
+        <div class="row">${nOk || nFix ? copyBtn('meta', 'Copy: ' + [nOk ? (S.reelFor === 'trial' ? 'send ' : 'schedule ') + nOk + ' approved' : '', nFix ? 'fix ' + nFix : ''].filter(Boolean).join(' + '), 'big') : '<button class="btn big" type="button" disabled>Approve a reel first</button>'}</div></section>`
+  },
+  trial() {
+    return `<section class="card"><h2>Trial reels</h2>
+      <p class="hint">Trial reels show to people who don't follow you yet, so you can test a hook without it landing on your grid. Post them from the Instagram app on your phone.</p></section>
+      <div class="stickers">${trialSticker}</div>`;
+  },
+  numbers() {
+    const D = CAL || EXAMPLE_CAL(), ex = !CAL, ps = (D.posts || []).slice().sort((x, y) => x.date < y.date ? 1 : -1);
+    const posted = ps.filter(p => p.status === 'posted'), sum = k => posted.reduce((t, p) => t + (+p[k] || 0), 0);
+    const best = posted.slice().sort((x, y) => (+y.views || 0) - (+x.views || 0))[0];
+    const n = x => x == null || x === '' ? '–' : Number(x).toLocaleString('en-AU');
+    const tile = (lab, v, note) => `<div class="tile"><div class="lab">${lab}</div><div class="num">${v}</div>${note ? `<div class="hint">${note}</div>` : ''}</div>`;
+    const t0 = new Date(), y = t0.getFullYear(), m = t0.getMonth() + calOff, first = new Date(y, m, 1), days = new Date(y, m + 1, 0).getDate(), lead = (first.getDay() + 6) % 7;
+    const key = d => first.getFullYear() + '-' + String(first.getMonth() + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+    const today = t0.getFullYear() + '-' + String(t0.getMonth() + 1).padStart(2, '0') + '-' + String(t0.getDate()).padStart(2, '0');
+    const cells = Array.from({length: lead}, () => '<div class="day off"></div>').concat(Array.from({length: days}, (_, i) => { const k = key(i + 1), on = ps.filter(p => p.date === k);
+      return `<div class="day${k === today ? ' today' : ''}"><span class="d">${i + 1}</span>${on.map(p => `<span class="post ${p.status === 'posted' ? 'done' : 'sch'}${p.trial ? ' trial' : ''}" title="${esc(p.title || '')}"><b>${esc(p.title || 'Reel')}</b>${p.status === 'posted' ? `<i>${n(p.views)} views</i>` : '<i>scheduled</i>'}</span>`).join('')}</div>`; })).join('');
+    return `<section class="card"><h2>Calendar</h2>
+      <p class="hint">Everything you've posted and scheduled, with how each reel did. Claude checks your Instagram and Facebook in Meta Business Suite once a day and updates this page. You're already signed in to Meta for scheduling, so it reads from there.</p>
+      <div class="row">${copyBtn('numbers', 'Copy: check my results every day', 'big')}</div>
+      <p class="hint">Press it once. Claude sets up a daily check at 9am that runs while your Mac is on and the Claude app is open.${D.updated && !ex ? ' Last checked ' + esc(D.updated) + '.' : ''}</p>
+      ${ex ? '<p class="sticky">✨ Example numbers. Your own posts and results show here after the first daily check.</p>' : ''}</section>
+      <div class="tiles">${tile('Instagram followers', n(D.followers && D.followers.ig))}${tile('Facebook followers', n(D.followers && D.followers.fb))}${tile('Views, last 30 days', n(sum('views')))}${tile('Best reel', best ? n(best.views) : '–', best ? esc(best.title) : '')}</div>
+      <section class="card"><div class="calhead"><button class="btn" type="button" data-cal="-1" aria-label="Previous month">‹</button><h3>${first.toLocaleDateString('en-AU', {month: 'long', year: 'numeric'})}</h3><button class="btn" type="button" data-cal="1" aria-label="Next month">›</button></div>
+        <div class="cal"><div class="wd">Mon</div><div class="wd">Tue</div><div class="wd">Wed</div><div class="wd">Thu</div><div class="wd">Fri</div><div class="wd">Sat</div><div class="wd">Sun</div>${cells}</div>
+        <p class="hint key"><span class="post done"><b>Posted</b></span> <span class="post sch"><b>Scheduled</b></span> <span class="post done trial"><b>Trial reel</b></span></p></section>
+      <section class="card"><h3>Every post</h3><div class="scroll"><table class="res"><thead><tr><th>Date</th><th>Reel</th><th>Views</th><th>Likes</th><th>Comments</th><th>Saves</th><th>Shares</th><th>Follows</th></tr></thead><tbody>
+        ${ps.map(p => `<tr><td>${esc(p.date)}</td><td>${esc(p.title || 'Reel')}${p.trial ? ' <span class="badge">Trial</span>' : ''}${p.status !== 'posted' ? ' <span class="badge">Scheduled</span>' : ''}</td>${['views', 'likes', 'comments', 'saves', 'shares', 'follows'].map(k => `<td>${p.status === 'posted' ? n(p[k]) : ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`;
+  }
+};
+
+function render() {
+  const v = view();
+  document.getElementById('nav').innerHTML = VIEWS.map(([id, name], i) =>
+    `<a href="#${id}"${id === v ? ' aria-current="page"' : ''} class="${done[id]() ? 'done' : ''}"><span class="n">${done[id]() ? '✓' : i + 1}</span>${esc(name)}</a>`).join('');
+  document.getElementById('main').innerHTML = V[v]();
+  mountStages();
+  document.querySelectorAll('video[data-b]').forEach(x => { x.addEventListener('error', () => x.remove()); if (x.error) { x.remove(); return; } x.muted = true; x.play().catch(() => {}); });
+}
+
+document.addEventListener('click', e => {
+  const st = e.target.closest('[data-set]'); if (st) { const k = st.dataset.set, v = st.dataset.v; S[k] = isNaN(v) ? v : Number(v); save(); render(); return; }
+  const c = e.target.closest('[data-copy]'); if (c) { copy(c.dataset.copy); return; }
+  const ok = e.target.closest('[data-ok]'); if (ok) { const i = ok.dataset.ok; S.ok[i] = !S.ok[i]; if (S.ok[i]) delete S.notes[i]; save(); render(); return; }
+  const fx = e.target.closest('[data-fix]'); if (fx) { const i = fx.dataset.fix; S.ok[i] = false; if (S.notes[i] == null) S.notes[i] = ''; else delete S.notes[i]; save(); render(); return; }
+  const tsb = e.target.closest('[data-ts]'); if (tsb) { const id = tsb.dataset.ts, i = S.tstyles.indexOf(id); if (i < 0) S.tstyles.push(id); else S.tstyles.splice(i, 1); save(); render(); return; }
+  const sk = e.target.closest('[data-seek]'); if (sk) { const v = document.querySelector('[data-vid="' + sk.dataset.seek + '"]'); if (v) { v.currentTime = +sk.dataset.t; v.play().catch(() => {}); } return; }
+  const an = e.target.closest('[data-addnote]'); if (an) { const k = an.dataset.addnote, v = document.querySelector('[data-vid="' + k + '"]'); if (v) v.pause(); S.ok[k] = false; (S.tnotes[k] = S.tnotes[k] || []).push({t: v ? Math.round(v.currentTime * 10) / 10 : 0, text: ''}); S.tnotes[k].sort((a, b) => a.t - b.t); save(); const at = v ? v.currentTime : 0; render(); const v2 = document.querySelector('[data-vid="' + k + '"]'); if (v2) v2.currentTime = at; const ts = document.querySelectorAll('[data-tnote="' + k + '"]'); const last = [...ts].find(t => !t.value); if (last) last.focus(); return; }
+  const dn = e.target.closest('[data-delnote]'); if (dn) { tn(dn.dataset.delnote).splice(+dn.dataset.j, 1); save(); render(); return; }
+  const cl = e.target.closest('[data-cal]'); if (cl) { calOff += +cl.dataset.cal; render(); return; }
+  const ec = e.target.closest('[data-editcap]'); if (ec) { const i = +ec.dataset.editcap; editCap = editCap === i ? -1 : i; render(); if (editCap === i) document.getElementById('cap' + i)?.focus(); return; }
+  const cc = e.target.closest('[data-copycap]'); if (cc) { const t = S.captions[cc.dataset.copycap] || '';
+    if (!t) { toast('No caption yet. Claude writes one when it makes this reel.'); return; }
+    navigator.clipboard.writeText(t).then(() => toast('Caption copied.'), () => toast('Select the caption text and copy it.')); return; }
+  const h = e.target.closest('[data-hook]'); if (h) { const id = h.dataset.hook; S.hooks[id] = S.hooks[id] === h.dataset.v ? undefined : h.dataset.v; if (!S.hooks[id]) delete S.hooks[id]; save(); render(); return; }
+  const sc = e.target.closest('[data-sec]'); if (sc) { secPick = sc.dataset.sec; render(); return; }
+  const l = e.target.closest('[data-look]'); if (l) { const id = l.dataset.look; S.looks = S.looks.includes(id) ? S.looks.filter(x => x !== id) : [...S.looks, id]; save(); render(); }
+});
+document.addEventListener('input', e => {
+  if (e.target.dataset.rebroll != null) { S.rebroll[e.target.dataset.rebroll] = e.target.value; save(); return; }
+  if (e.target.dataset.cap != null) { S.captions[e.target.dataset.cap] = e.target.value; save(); return; }
+  if (e.target.dataset.note != null) { S.notes[e.target.dataset.note] = e.target.value; save(); const b = document.querySelector('[data-copy=fixes]'); if (!b) { const n = e.target.selectionStart; render(); const t = document.querySelector('[data-note="' + e.target.dataset.note + '"]'); if (t) { t.focus(); t.setSelectionRange(n, n); } } return; }
+  if (e.target.id === 'coverWord') { S.coverWord = e.target.value.trim(); save(); document.querySelectorAll('[data-cover]').forEach(x => { x.textContent = (S.coverWord || 'FORTY').toUpperCase(); }); return; }
+  if (e.target.id === 'refUrl') { S.refUrl = e.target.value.trim(); save(); return; }
+  if (e.target.dataset.tnote != null) { const n = tn(e.target.dataset.tnote)[+e.target.dataset.j]; if (n) { n.text = e.target.value; save(); } return; }
+  if (e.target.id === 'kw' || e.target.id === 'gift') { S[e.target.id] = e.target.value.trim(); save(); document.querySelectorAll('.cap p').forEach((p, i) => { if (!S.captions[i]) p.textContent = sampleCap(); }); const cl = document.getElementById('ctaLine'); if (cl) cl.textContent = 'Comment ' + (S.kw || 'WORD').toUpperCase() + ' and I\'ll DM you ' + (S.gift || 'your freebie'); return; }
+  if (e.target.id === 'fMain' || e.target.id === 'fAcc') { S[e.target.id] = e.target.value; save(); render(); return; }
+  if (e.target.id === 'cMain' || e.target.id === 'cAcc') { S[e.target.id === 'cMain' ? 'main' : 'acc'] = e.target.value; save();
+    document.querySelectorAll('.frame,.half,.stage').forEach(f => { f.style.setProperty('--main', S.main); f.style.setProperty('--acc', S.acc); f.style.setProperty('--accent', S.acc); f.style.setProperty('--box', S.acc); }); }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.act != null) { const i = t.dataset.act, v = t.value;
+    if (v === 'approve') { S.ok[i] = !S.ok[i]; ACT[i] = ''; save(); render(); toast(S.ok[i] ? 'Approved for scheduling' : 'Un-approved'); return; }
+    ACT[i] = v; if (v === 'broll' && S.rebroll[i] == null) S.rebroll[i] = ''; if (v) S.ok[i] = false; save(); render(); document.querySelector('[data-restyle="' + i + '"],[data-rebroll="' + i + '"],[data-note="' + i + '"],[data-cap="' + i + '"]')?.focus(); return; }
+  if (t.dataset.restyle != null) { const i = t.dataset.restyle; if (t.value) S.restyle[i] = t.value; else delete S.restyle[i]; save(); render(); return; }
+});
+addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
+document.addEventListener('timeupdate', e => { const v = e.target; if (!v.dataset || v.dataset.vid == null) return; const k = v.dataset.vid, t = v.currentTime;
+  const now = document.querySelector('[data-now="' + k + '"]'); if (now) now.textContent = mmss(t);
+  document.querySelectorAll('.pl[data-seek="' + k + '"]').forEach(b => b.classList.toggle('live', t >= +b.dataset.t && t < +b.dataset.end && +b.dataset.end - +b.dataset.t < 20)); }, true);
+fetch('data/mystyles.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (j && Array.isArray(j.styles)) { MYSTYLES = j.styles; render(); } }).catch(() => {});
+fetch('made/reels.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (j && Array.isArray(j.reels) && j.reels.length) { MADE = j.reels; render(); } }).catch(() => {});
+fetch('data/posts.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (j && Array.isArray(j.posts)) { CAL = j; render(); } }).catch(() => {});
+fetch('broll/mine.json', {cache: 'no-store'}).then(r => { if (r.ok) { mine = true; S.setup = true; render(); } }).catch(() => {});
+render();
+}
+</script>
+</body>
+</html>
