@@ -2,14 +2,40 @@
 
 Your own content studio for Instagram and Facebook B-roll reels. Claude finds your B-roll, writes hooks from real viral posts, makes your reels in the Edits app in your style, and schedules the ones you approve in Meta.
 
-## What you need
+## Before you start: what you need
 
-- A Mac with the **Claude desktop app** (use the **Code** tab)
-- The **Edits** app (free, from the App Store)
-- A free **GitHub** account. Accept the invite email from Hive Hub Collective first.
-- A folder of your B-roll clips
+Tick these off first. Setup takes about 20 minutes the first time.
 
-## Set it up (about 5 minutes)
+**1. A Mac**
+Edits for desktop and the Claude Code tab both run on a Mac.
+
+**2. The Claude desktop app, on a paid plan**
+- Download it from claude.ai/download and sign in.
+- You need a **Pro** or **Max** plan: the **Code** tab doesn't work on the free plan.
+- You'll use the **Code** tab for everything in your studio.
+
+**3. The Edits app for Mac, connected to Claude**
+- Install **Edits** (Instagram's free video editor) from the Mac App Store and sign in with your Instagram account.
+- Connect it to Claude: in Edits, open **Settings** and find **Connect an AI client**. Choose **Claude Code**. That copies a command.
+- In the Claude Code tab, paste it into the chat and say "Run this to connect Edits". Then quit and reopen Claude.
+- Keep Edits open whenever Claude is making your reels.
+
+**4. Instagram and Facebook set up for scheduling**
+- Your Instagram needs to be a **Professional** account (Creator or Business). Switch in the Instagram app under Settings, then Account type and tools.
+- Link your Instagram to a **Facebook Page**. That's what lets **Meta Business Suite** schedule to both.
+- The first time Claude schedules for you, it opens Meta Business Suite in Claude's **built-in browser** (inside the Code tab). You sign in there once yourself, and Claude never types your password.
+- You do **not** need Claude in Chrome. The built-in browser does it all.
+- Trial reels are different: you post those yourself from the **Instagram app on your phone**.
+
+**5. A free GitHub account**
+- Sign up at github.com and send us your GitHub username.
+- Then **accept the invite email** from Hive Hub Collective. The setup won't work until you do.
+
+**6. Your B-roll**
+- One folder on your Mac with your B-roll clips (pouring, stirring, walking, getting ready, product shots).
+- The more clips, the more reels. Claude only ever reads this folder: it never moves or deletes anything.
+
+## Set it up
 
 1. Open the Claude desktop app and go to the **Code** tab.
 2. Copy this whole message, paste it into the chat and press Enter:
@@ -20,12 +46,13 @@ Follow the "For Claude" steps in its README.
 ```
 
 3. Claude walks you through the rest and gives you a link to **your** studio. Bookmark it.
-4. Open your studio and start on the **Start here** tab.
+4. Open your studio and start on the **Start here** tab. Every pink button copies a message: paste it back into the Code tab chat.
 
 ## For Claude
 
 Follow these steps for the student. Use plain, friendly words: she may be new to all of this. Keep each message short.
 
+0. Check the Edits tools are connected (they start with `mcp__edits__`). If they're missing, walk her through step 3 of "Before you start" above, then carry on; she can finish setup without them, but she can't make reels until Edits is connected.
 1. Check that `gh` (GitHub CLI) is installed and signed in (`gh auth status`).
    - If `gh` is missing, install it with Homebrew (`brew install gh`). If Homebrew is missing too, tell her and help her install it.
    - If she isn't signed in, run `gh auth login --web` in her Terminal panel. She finishes the sign-in in her browser: tell her what she'll see.
