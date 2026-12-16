@@ -222,6 +222,7 @@ main{padding:30px 0 90px;display:flex;flex-direction:column;gap:24px}
 .legend{display:flex;gap:14px;font-size:14px;color:var(--ink);margin:0 0 6px}.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--card);font-size:13px;line-height:1.4;padding:6px 10px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-110%);display:none;z-index:3}
 .livepv{position:relative}.pvtag{position:absolute;top:10px;left:10px;background:var(--ink);color:var(--card);font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;z-index:3}
+.pvbar{position:absolute;left:8px;right:8px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;z-index:3}.pvbar .btn{font-size:13px;padding:6px 12px}.rvvid{position:relative}.rvvid .pvbar{bottom:56px}
 </style>
 <link rel="stylesheet" href="looks/looks.css">
 <script src="looks/stub.js"></script>
@@ -250,13 +251,13 @@ const hasChange = k => (!MADE || +k < MADE.length) && !S.ok[k] && ((S.notes[k] &
 const sentFix = k => hasChange(k) && S.sent[k] === sig(k);
 const needsFix = k => hasChange(k) && S.sent[k] !== sig(k);
 const ACTS = [['style', '🎨 Change style'], ['broll', '🎬 Change B-roll'], ['note', '✎ Note for Claude'], ['caption', '💬 Change caption'], ['music', '🎵 Change music'], ['approve', '✓ Approve for scheduling']];
-let ACT = {};
+let ACT = {}, SHOWCUR = {};
 const HK = () => MYHOOKS ? MYHOOKS.filter(h => !h.used) : EXAMPLES;
 const myHooks = () => { const y = HK().filter(h => S.hooks[h.id] === 'y').map(h => h.text); return y.length ? y : HK().map(h => h.text); };
 const reelCard = (i, shown) => { const ok = !!S.ok[i], fix = needsFix(i), sent = !ok && sentFix(i), r = MADE && MADE[i], all = window.HIVE_LOOKS || [];
   const look = all.find(l => l.code === S.restyle[i]) || (r && r.style && all.find(l => l.code === r.style)) || shown[i % shown.length], hook = r ? (r.hook || r.title || '') : myHooks()[i % myHooks().length], a = ACT[i] || '';
-  const live = look && (S.bpick[i] || (r && S.restyle[i]));
-  const media = live ? `<div class="livepv">${stage(look, i, hook, S.bpick[i])}<span class="pvtag">Preview of your change</span></div>` : r ? `<div class="rvvid"><video src="${esc(r.file)}" ${r.poster ? `poster="${esc(r.poster)}"` : ''} controls playsinline preload="metadata"></video></div>` : (look ? stage(look, i, hook) : frame(LOOKS[i % 4], null, i));
+  const live = look && (S.bpick[i] || (r && S.restyle[i])) && !SHOWCUR[i];
+  const media = live ? `<div class="livepv">${stage(look, i, hook, S.bpick[i])}<span class="pvtag">Preview of your change</span>${r ? `<audio data-pvaudio="${i}" src="${esc(r.file)}" preload="none"></audio><div class="pvbar"><button class="btn go" type="button" data-pvplay="${i}">▶ Play with ${S.remusic[i] != null ? 'the current' : 'its'} music</button><button class="btn" type="button" data-pvcur="${i}">Show current version</button></div>` : ''}</div>` : (r && SHOWCUR[i] && (S.bpick[i] || S.restyle[i])) ? `<div class="rvvid"><video src="${esc(r.file)}" ${r.poster ? `poster="${esc(r.poster)}"` : ''} controls playsinline preload="metadata"></video><div class="pvbar"><button class="btn" type="button" data-pvcur="${i}">Show my change</button></div></div>` : r ? `<div class="rvvid"><video src="${esc(r.file)}" ${r.poster ? `poster="${esc(r.poster)}"` : ''} controls playsinline preload="metadata"></video></div>` : (look ? stage(look, i, hook) : frame(LOOKS[i % 4], null, i));
   const tags = [S.restyle[i] ? '🎨 New style: ' + S.restyle[i] : '', S.rebroll[i] != null ? '🎬 New B-roll' : '', S.notes[i] && S.notes[i].trim() ? '✎ Note' : '', S.captions[i] ? '💬 Caption changed' : '', S.remusic[i] != null ? '🎵 New music' : ''].filter(Boolean);
   let panel = '';
   if (a === 'style') panel = `<label class="pnl"><span>Pick a new style</span><select data-restyle="${i}"><option value="">Keep ${esc(look ? look.code + ' ' + look.name : 'this style')}</option>${all.map(l => `<option value="${l.code}" ${S.restyle[i] === l.code ? 'selected' : ''}>${esc(l.code + ' ' + l.name)}</option>`).join('')}</select></label>`;
@@ -795,8 +796,12 @@ document.addEventListener('click', e => {
   const c = e.target.closest('[data-copy]'); if (c) { copy(c.dataset.copy); return; }
   if (e.target.closest('[data-newbatch]')) { if (!confirm('Start a new batch?\n\nThis clears your approvals, notes and ticked hooks on this page, and copies a message for Claude. Your reels are saved, and anything scheduled stays scheduled.')) return;
     copy('newbatch'); Object.assign(S, {ok: {}, notes: {}, tnotes: {}, restyle: {}, rebroll: {}, remusic: {}, bpick: {}, ownSong: {}, sent: {}, captions: {}, hooks: {}}); ACT = {}; save(); location.hash = '#hooks'; render(); return; }
+  const pp = e.target.closest('[data-pvplay]'); if (pp) { const i = pp.dataset.pvplay, a = document.querySelector('[data-pvaudio="' + i + '"]'), box = pp.closest('.livepv');
+    if (a.paused) { box.querySelectorAll('video').forEach(v => { v.currentTime = 0; v.play().catch(() => {}); }); a.currentTime = 0; a.play().catch(() => toast('Couldn\'t play the music.')); pp.textContent = '⏸ Pause'; a.onended = () => { pp.textContent = '▶ Play again'; }; }
+    else { a.pause(); pp.textContent = '▶ Play'; } return; }
+  const pc = e.target.closest('[data-pvcur]'); if (pc) { const i = pc.dataset.pvcur; SHOWCUR[i] = !SHOWCUR[i]; render(); return; }
   const bn = e.target.closest('[data-bnext]'); if (bn) { const i = bn.dataset.bnext, cur = S.bpick[i] || ((+i % (BCLIPS.length || 4)) + 1), opts = BCLIPS.filter(x => x.n !== cur); if (!opts.length) { toast('You only have one preview clip.'); return; }
-    const c = opts[Math.floor(Math.random() * opts.length)]; S.bpick[i] = c.n; S.rebroll[i] = (c.file || 'clip ' + c.n) + (c.shows ? ' (' + c.shows + ')' : ''); S.ok[i] = false; save(); render(); return; }
+    const c = opts[Math.floor(Math.random() * opts.length)]; SHOWCUR[i] = false; S.bpick[i] = c.n; S.rebroll[i] = (c.file || 'clip ' + c.n) + (c.shows ? ' (' + c.shows + ')' : ''); S.ok[i] = false; save(); render(); return; }
   const br = e.target.closest('[data-breset]'); if (br) { const i = br.dataset.breset; delete S.bpick[i]; delete S.rebroll[i]; save(); render(); return; }
   const tp = e.target.closest('[data-tpost]'); if (tp) { const k = tp.dataset.tpost; S.tposted[k] = !S.tposted[k]; save(); render(); return; }
   const tc = e.target.closest('[data-tcap]'); if (tc) { const t = (TRIALS || []).find(x => x.file === tc.dataset.tcap); navigator.clipboard.writeText(t ? t.caption || '' : '').then(() => toast('Caption copied.'), () => toast('Select the caption text and copy it.')); return; }
