@@ -250,7 +250,7 @@ const sentFix = k => hasChange(k) && S.sent[k] === sig(k);
 const needsFix = k => hasChange(k) && S.sent[k] !== sig(k);
 const ACTS = [['style', '🎨 Change style'], ['broll', '🎬 Change B-roll'], ['note', '✎ Note for Claude'], ['caption', '💬 Change caption'], ['music', '🎵 Change music'], ['approve', '✓ Approve for scheduling']];
 let ACT = {};
-const HK = () => MYHOOKS || EXAMPLES;
+const HK = () => MYHOOKS ? MYHOOKS.filter(h => !h.used) : EXAMPLES;
 const myHooks = () => { const y = HK().filter(h => S.hooks[h.id] === 'y').map(h => h.text); return y.length ? y : HK().map(h => h.text); };
 const reelCard = (i, shown) => { const ok = !!S.ok[i], fix = needsFix(i), sent = !ok && sentFix(i), r = MADE && MADE[i], all = window.HIVE_LOOKS || [];
   const look = all.find(l => l.code === S.restyle[i]) || shown[i % shown.length], hook = r ? (r.hook || r.title || '') : myHooks()[i % myHooks().length], a = ACT[i] || '';
@@ -458,6 +458,33 @@ ${capRule()}
 ${RULES}`; }},
   fixes: {label: 'send my changes', text: () => { const fx = [...new Set(Object.keys(S.notes).concat(Object.keys(S.tnotes), Object.keys(S.restyle), Object.keys(S.rebroll), Object.keys(S.captions), Object.keys(S.remusic)))].filter(needsFix).map(Number).sort((x, y) => x - y), fileOf = k => MADE && MADE[k] ? ' (' + MADE[k].file + (MADE[k].src ? ', original: ' + MADE[k].src : '') + ')' : '';
     return 'Here are the changes I want from my Watch reels tab. Make them now, then republish my studio so I can watch the new versions there. Don\'t schedule or send anything.\n' + (fx.length ? 'Fix these (change ONLY what I asked, keep the rest, put the new version back in the same spot and show me):\n' + fx.map(k => '- Reel ' + (k + 1) + fileOf(k) + ':' + (S.restyle[k] ? ' Change the style to ' + S.restyle[k] + ' ' + ((window.HIVE_LOOKS || []).find(l => l.code === S.restyle[k]) || {}).name + '.' : '') + (S.rebroll[k] != null ? ' Use a different B-roll clip' + (S.rebroll[k].trim() ? ' that shows: ' + S.rebroll[k].trim() : '') + '.' : '') + (S.captions[k] ? ' Use my new caption: "' + S.captions[k] + '".' : '') + (S.remusic[k] != null ? ' Change the song to a different one from the Edits music library' + (S.remusic[k].trim() ? ' (' + S.remusic[k].trim() + ')' : '') + ', not used on any of my other reels.' : '') + (S.notes[k] ? ' ' + S.notes[k] : '') + tn(k).filter(n => n.text.trim()).map(n => '\n    at ' + mmss(n.t) + ': ' + n.text.trim()).join('')).join('\n') + '\n' : '') + 'When you\'re done, tell me which reels changed.\n' + capRule() + '\n' + RULES; }},
+  trials: {label: 'make my trial reels', text: () => { const ok = Object.keys(S.ok).filter(k => S.ok[k] && MADE && +k < MADE.length).map(Number).sort((x, y) => x - y), done = new Set((TRIALS || []).map(t => t.from));
+    const todo = ok.filter(k => !done.has(k + 1)), mine = (window.HIVE_LOOKS || []).filter(l => S.looks.includes(l.code)).map(l => l.code + ' ' + l.name);
+    return `Make trial reels from my approved reels.
+For each reel below, make 3 trial versions. Each version must look like NEW content to Instagram, not a copy:
+- A different hook: another hook from my Hooks tab, or a new one based on a real viral post (same rules as my hooks: real account, real numbers, nothing made up). Never the same hook twice across all versions.
+- A different style${mine.length ? ' from my picked styles (' + mine.join(', ') + ')' : ''}, and a different style from the original reel.
+- Different footage: a different B-roll clip that matches the new hook, or at least a different part of the clip, so the first frame is different.
+- A new caption (my caption rule below), with a different first line.
+- NO music. I add a trending song in the Instagram app with Add audio.
+- About 10 seconds, and all my reel rules below.
+The reels:
+${todo.map(k => '- Reel ' + (k + 1) + ' (' + MADE[k].file + (MADE[k].src ? ', original: ' + MADE[k].src : '') + '), hook: "' + (MADE[k].hook || MADE[k].title || '') + '"' + (MADE[k].clip ? ', clip: ' + MADE[k].clip : '') + (MADE[k].style ? ', style: ' + MADE[k].style : '')).join('\n')}
+Save them in my studio:
+1. Export each one to my Movies folder, then make a web copy at made/trial/R-V.mp4 (R = reel number, V = version 1 to 3, 540 wide) and a poster made/trial/R-V.jpg.
+2. ADD them to made/trial/trials.json (keep everything already in it). Format: {"trials": [{"from": 1, "v": 1, "file": "made/trial/1-1.mp4", "poster": "made/trial/1-1.jpg", "src": "~/Movies/...", "hook": "...", "style": "HV04", "clip": "IMG_1234.MOV", "caption": "..."}]}
+3. Don't touch made/reels.json. Republish my studio, then tell me in one line how many you made.
+Then, whenever I open this chat on my phone and say "send me a trial reel", send me ONE trial version I haven't posted yet (its video file and caption), never two versions of the same reel on the same day.
+${capRule()}
+${RULES}`; }},
+  newbatch: {label: 'start a new batch', text: () => `Start a new batch in my content studio. Keep everything I've already made, just clear the decks:
+1. Save this batch: copy made/reels.json to made/past/batch-${new Date().toISOString().slice(0, 10)}.json. Keep every video file where it is.
+2. Make made/reels.json empty: {"reels": []}
+3. In data/hooks.json, add "used": true to every hook that was used in this batch, so they leave my Hooks tab. Keep the rest.
+4. Check my B-roll folder for new clips and add them to my studio the same way as when you set it up. In the next batch, use clips I haven't used before first (check made/past/ for what's been used).
+5. Republish my studio and tell me in one line when it's ready.
+Then I'll start again on the Hooks tab.
+Keep your replies short. Never move, rename or delete anything in my B-roll folder.`},
   numbers: {label: 'check my results every day', text: () => `Set up a daily results check for my studio's Calendar tab.
 1. Use the Claude desktop app's scheduled tasks to make a task called "Studio results" that runs every day at 9am. Then run it once now.
 2. What the task does each time:
@@ -474,6 +501,8 @@ Keep your replies to me short. Never invent numbers.`}
 
 let S = {hooks: {}, looks: [], captions: {}, ok: {}, notes: {}, tnotes: {}, restyle: {}, rebroll: {}, remusic: {}, sent: {}, tstyles: ['T1', 'C1', 'P1', 'M1'], refUrl: '', dm: '', kw: '', gift: '', fMain: '', fAcc: '', kind: 'broll', nHooks: 20, nReels: 5, reelFor: 'schedule', main: '#FFFFFF', acc: '#FF64C4', setup: false, made: false};
 try { S = {...S, ...JSON.parse(localStorage.getItem('studio') || '{}')}; } catch (e) {}
+S.reelFor = 'schedule'; // trial reels are made from approved reels on the Trial reels tab
+S.tposted = S.tposted || {};
 S.looks = (S.looks || []).filter(x => /^HV\d+$/.test(x));
 const save = () => { try { localStorage.setItem('studio', JSON.stringify(S)); } catch (e) {} };
 
@@ -506,11 +535,11 @@ const metaSticker = `<div class="sticker"><h3>Scheduling to Meta? Read me!</h3>
   <ol><li>When the <b>Upload</b> / <b>Add video</b> window pops up, <b>you click it</b>.</li><li>Choose the reel file Claude tells you.</li><li>Tell Claude “done”, and it carries on.</li></ol></div>`;
 const trialSticker = `<div class="sticker pink"><h3>Want to post these as trial reels?</h3>
   <ol><li>Open the <b>Claude app on your phone</b> and go to <b>this same chat</b>.</li>
-  <li>Type <b>send me a reel</b>. Claude sends you the video and its caption.</li>
+  <li>Type <b>send me a trial reel</b>. Claude sends you one video and its caption.</li>
   <li>Save the video, then open the <b>Instagram app</b> and upload it.</li>
   <li>Tap <b>Add audio</b> and pick a <b>trending song</b>. (Claude can't see Instagram's trending sounds, so the song is your pick.)</li>
   <li>On the share screen, turn on the <b>Trial</b> toggle. Paste the caption and share.</li></ol>
-  <p>About <b>2 a day</b>. Trial reels go from the Instagram app on your phone, not from your computer.</p></div>`;
+  <p>About <b>2 a day</b>, never two versions of the same reel on one day. Then tap <b>✓ I posted it</b> here so you know what's left.</p></div>`;
 
 // Preview B-roll: broll/1.mp4 to broll/4.mp4. Free placeholder clips ship with the studio;
 // "set up my studio" swaps them for short muted clips from the student's own folder. Missing file = plain gradient.
@@ -519,7 +548,7 @@ let mine = false; // true once broll/mine.json exists (set up my studio writes i
 const src = (i, sample) => mine ? `broll/${(i % 4) + 1}.mp4` : `looks/${sample || SAMPLE[i % 4]}.mp4`;
 const note = () => mine ? '' : '<span class="samp">Sample B-roll. Yours shows here once you connect your folder.</span>';
 const clip = i => `<video src="${src(i)}" muted autoplay loop playsinline preload="metadata" aria-hidden="true" data-b></video>`;
-let secPick = 'all', editCap = -1, calOff = 0, CAL = null, MADE = null, MYSTYLES = [], MYHOOKS = null;
+let secPick = 'all', editCap = -1, calOff = 0, CAL = null, MADE = null, TRIALS = null, MYSTYLES = [], MYHOOKS = null;
 // Calendar charts: followers over time (2 lines, one axis) and follows from reels per week (bars). Hover shows the numbers.
 const niceMax = v => { const p = Math.pow(10, Math.floor(Math.log10(v || 1))); return [1, 2, 2.5, 5, 10].map(m => m * p).find(m => m >= v) || v; };
 const shortDate = k => new Date(k + 'T00:00').toLocaleDateString('en-AU', {day: 'numeric', month: 'short'});
@@ -683,7 +712,7 @@ const V = {
     return `<section class="card"><h2>Watch your reels</h2>
       <p class="hint">Your B-roll reels pop up here with your hook on. Watch each one, then use <b>Choose ▾</b> to change the style, swap the B-roll, leave Claude a note, change the caption, or approve it for scheduling.</p>
       <div class="row"><label class="choose">How many reels?${pick('nReels', [3, 5, 10, 20])}</label>
-        <label class="choose">They're for${pick('reelFor', [['schedule', 'Scheduling'], ['trial', 'Trial reels']])}</label></div>
+</div>
       <div class="row">${copyBtn('make', 'Copy: make my reels', 'big')}</div>
       <div class="music">🎵 <b>Music:</b> for scheduling, Claude adds a different song to each reel from the Edits app's music library. For trial reels, there's no song in the file: you pick a trending one in the Instagram app with <b>Add audio</b>. Claude can't see Instagram's trending sounds, so that one's yours.</div></section>
       <section class="card"><h2>Your captions</h2>
@@ -697,11 +726,24 @@ const V = {
       ${nFix ? `<div class="nextbar">${copyBtn('fixes', 'Copy: send my ' + nFix + (nFix === 1 ? ' change' : ' changes') + ' to Claude', 'big')}</div>` : ''}
       <section class="card next"><h2>${S.reelFor === 'trial' ? 'Then send them to your phone' : 'Then schedule them'}</h2>
         <ol class="howto"><li>Watch each reel and read its caption.</li><li>Use <b>Choose ▾</b> on each one: approve the ones you love, or ask for a new style, new B-roll, a new caption or a note.</li><li>Made a change or a note? Press <b>Copy: send my changes to Claude</b> (it pops up under your reels) and paste it into your Claude chat. Claude remakes those reels and puts the new versions here. Watch them, then approve or ask for more changes.</li><li>Happy with them? Approve each one, then press the pink button below and paste it into your Claude chat. ${S.reelFor === 'trial' ? 'Claude sends your approved reels to your phone when you ask.' : 'Claude schedules every approved reel in Meta.'}</li></ol>
-        <div class="row">${nOk ? copyBtn('meta', 'Copy: ' + (S.reelFor === 'trial' ? 'send ' : 'schedule ') + nOk + ' approved', 'big') : '<button class="btn big" type="button" disabled>Approve a reel first</button>'}</div></section>`
+        <div class="row">${nOk ? copyBtn('meta', 'Copy: ' + (S.reelFor === 'trial' ? 'send ' : 'schedule ') + nOk + ' approved', 'big') : '<button class="btn big" type="button" disabled>Approve a reel first</button>'}</div></section>
+      <section class="card"><h2>Done with this batch?</h2><p class="hint">Once this batch is scheduled (and your trial versions are made), start fresh: new hooks, new B-roll, new reels. Your old reels are saved, and anything already scheduled stays scheduled.</p>
+        <div class="row"><button class="btn big" type="button" data-newbatch>Start a new batch</button></div></section>`
   },
   trial() {
+    const ok = Object.keys(S.ok).filter(k => S.ok[k] && MADE && +k < MADE.length).map(Number), done = new Set((TRIALS || []).map(t => t.from)), todo = ok.filter(k => !done.has(k + 1)).length;
+    const groups = {}; (TRIALS || []).forEach(t => (groups[t.from] = groups[t.from] || []).push(t));
+    const card = t => { const key = t.file, on = !!S.tposted[key];
+      return `<div class="reel${on ? ' ok' : ''}"><div class="rvvid"><video src="${esc(t.file)}" ${t.poster ? `poster="${esc(t.poster)}"` : ''} controls playsinline preload="metadata"></video></div><div class="bd">
+        <span class="badge">${on ? '✓ Posted' : 'Ready to post'}</span><b>Version ${esc(String(t.v || ''))}</b>
+        <p class="hk"><span class="caplab">Hook</span>${esc(t.hook || '')}</p>${t.style ? `<span class="hint" style="font-size:14px">Style: ${esc(t.style)}</span>` : ''}
+        <div class="cap"><span class="caplab">Caption</span><p>${esc(t.caption || '')}</p></div>
+        <div class="row"><button class="btn" type="button" data-tcap="${esc(key)}">Copy caption</button><button class="btn" type="button" data-tpost="${esc(key)}">${on ? '↩ Not posted' : '✓ I posted it'}</button></div></div></div>`; };
     return `<section class="card"><h2>Trial reels</h2>
-      <p class="hint">Trial reels show to people who don't follow you yet, so you can test a hook without it landing on your grid. Post them from the Instagram app on your phone.</p></section>
+      <p class="hint">Trial reels show to people who don't follow you yet, so you can test hooks without them landing on your grid. Claude turns each reel you approved on <b>Watch reels</b> into <b>3 trial versions</b>, each with a new hook, a new style and different footage, so Instagram sees fresh content. No music in the file: you add a trending song in the Instagram app.</p>
+      <div class="row">${todo ? copyBtn('trials', 'Copy: make 3 trial versions of ' + todo + (todo === 1 ? ' reel' : ' reels'), 'big') : `<button class="btn big" type="button" disabled>${ok.length ? 'All your approved reels have trial versions' : 'Approve a reel on Watch reels first'}</button>`}</div>
+      <p class="hint">Instagram doesn't share how it decides what's "new", so there's no guarantee. A new hook, style and footage on every version is the best way to make each one count.</p></section>
+      ${TRIALS ? Object.keys(groups).sort((x, y) => x - y).map(f => `<h2 class="sec">From reel ${f}${MADE && MADE[f - 1] ? ': ' + esc(MADE[f - 1].hook || '') : ''}</h2><div class="reels">${groups[f].map(card).join('')}</div>`).join('') : ''}
       <div class="stickers">${trialSticker}</div>`;
   },
   numbers() {
@@ -742,6 +784,10 @@ function render() {
 document.addEventListener('click', e => {
   const st = e.target.closest('[data-set]'); if (st) { const k = st.dataset.set, v = st.dataset.v; S[k] = isNaN(v) ? v : Number(v); save(); render(); return; }
   const c = e.target.closest('[data-copy]'); if (c) { copy(c.dataset.copy); return; }
+  if (e.target.closest('[data-newbatch]')) { if (!confirm('Start a new batch?\n\nThis clears your approvals, notes and ticked hooks on this page, and copies a message for Claude. Your reels are saved, and anything scheduled stays scheduled.')) return;
+    copy('newbatch'); Object.assign(S, {ok: {}, notes: {}, tnotes: {}, restyle: {}, rebroll: {}, remusic: {}, sent: {}, captions: {}, hooks: {}}); ACT = {}; save(); location.hash = '#hooks'; render(); return; }
+  const tp = e.target.closest('[data-tpost]'); if (tp) { const k = tp.dataset.tpost; S.tposted[k] = !S.tposted[k]; save(); render(); return; }
+  const tc = e.target.closest('[data-tcap]'); if (tc) { const t = (TRIALS || []).find(x => x.file === tc.dataset.tcap); navigator.clipboard.writeText(t ? t.caption || '' : '').then(() => toast('Caption copied.'), () => toast('Select the caption text and copy it.')); return; }
   const ok = e.target.closest('[data-ok]'); if (ok) { const i = ok.dataset.ok; S.ok[i] = !S.ok[i]; if (S.ok[i]) delete S.notes[i]; save(); render(); return; }
   const fx = e.target.closest('[data-fix]'); if (fx) { const i = fx.dataset.fix; S.ok[i] = false; if (S.notes[i] == null) S.notes[i] = ''; else delete S.notes[i]; save(); render(); return; }
   const tsb = e.target.closest('[data-ts]'); if (tsb) { const id = tsb.dataset.ts, i = S.tstyles.indexOf(id); if (i < 0) S.tstyles.push(id); else S.tstyles.splice(i, 1); save(); render(); return; }
@@ -783,6 +829,7 @@ document.addEventListener('timeupdate', e => { const v = e.target; if (!v.datase
   document.querySelectorAll('.pl[data-seek="' + k + '"]').forEach(b => b.classList.toggle('live', t >= +b.dataset.t && t < +b.dataset.end && +b.dataset.end - +b.dataset.t < 20)); }, true);
 fetch('data/mystyles.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (j && Array.isArray(j.styles)) { MYSTYLES = j.styles; render(); } }).catch(() => {});
 fetch('data/hooks.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (j && Array.isArray(j.hooks) && j.hooks.length) { MYHOOKS = j.hooks; render(); } }).catch(() => {});
+fetch('made/trial/trials.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (j && Array.isArray(j.trials) && j.trials.length) { TRIALS = j.trials; render(); } }).catch(() => {});
 fetch('made/reels.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (j && Array.isArray(j.reels) && j.reels.length) { MADE = j.reels; render(); } }).catch(() => {});
 fetch('data/posts.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (j && Array.isArray(j.posts)) { CAL = j; render(); } }).catch(() => {});
 fetch('broll/mine.json', {cache: 'no-store'}).then(r => { if (r.ok) { mine = true; S.setup = true; render(); } }).catch(() => {});
