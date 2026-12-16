@@ -366,7 +366,7 @@ ${RULES}`},
 ${capRule()}
 ${RULES}`},
   make: {label: 'make my reels', text: () => `Make my reels.
-1. Make ${S.nReels} reels from the hooks I ticked (skip any already in made/reels.json), using the styles I picked in my studio.
+1. Make one reel for each hook I ticked (skip any already in made/reels.json), using the styles I picked in my studio.
 The hooks I ticked:
 ${HK().filter(h => S.hooks[h.id] === 'y').map(h => '- ' + h.text).join('\n') || '- none ticked yet: ask me to tick some on my Hooks tab first'}
  Spread my picked styles randomly across them. Copy each style's animation and fonts, but place its text by my FACE RULE for that clip, not the preview's spot.
@@ -713,12 +713,10 @@ const V = {
       ${S.looks.length ? `<div class="nextbar"><a class="btn big" href="#reels">${S.looks.length} picked · Next: make my reels →</a></div>` : ''}`;
   },
   reels() {
-    const ALL = window.HIVE_LOOKS || [], mine = ALL.filter(l => S.looks.includes(l.code)), shown = mine.length ? mine : ALL.slice(0, 4);
+    const ALL = window.HIVE_LOOKS || [], mine = ALL.filter(l => S.looks.includes(l.code)), shown = mine.length ? mine : ALL.slice(0, 4), ticked = HK().filter(h => S.hooks[h.id] === 'y').length;
     const nOk = Object.keys(S.ok).filter(k => S.ok[k] && (!MADE || +k < MADE.length)).length, nFix = [...new Set(Object.keys(S.notes).concat(Object.keys(S.tnotes), Object.keys(S.restyle), Object.keys(S.rebroll), Object.keys(S.captions), Object.keys(S.remusic)))].filter(needsFix).length;
     return `<section class="card"><h2>Watch your reels</h2>
-      <p class="hint">Your B-roll reels pop up here with your hook on. Watch each one, then use <b>Choose ▾</b> to change the style, swap the B-roll, leave Claude a note, change the caption, or approve it for scheduling.</p>
-      <div class="row"><label class="choose">How many reels?${pick('nReels', [3, 5, 10, 20])}</label>
-</div>
+      <p class="hint">You get one reel for every hook you ticked on the <b>Hooks</b> tab${ticked ? ` (${ticked} ticked)` : ''}. Your B-roll reels pop up here with your hook on. Watch each one, then use <b>Choose ▾</b> to change the style, swap the B-roll, leave Claude a note, change the caption, or approve it for scheduling.</p>
       <div class="row">${copyBtn('make', 'Copy: make my reels', 'big')}</div>
       <div class="music">🎵 <b>Music:</b> Claude adds a different song to each reel from the Edits app's music library. To pick one yourself, use <b>Choose ▾ → Change music</b> on a reel. ${MUSIC ? 'Your trending list is from the Edits Trending tab, updated ' + esc(MUSIC.updated || '') + '. ' : ''}Instagram\'s own trending sounds can be different: for trial reels, you add one in the Instagram app.<div class="row" style="margin-top:8px">${copyBtn('music', MUSIC ? 'Copy: refresh my trending songs' : 'Copy: get my trending songs')}</div></div></section>
       <section class="card"><h2>Your captions</h2>
@@ -727,8 +725,8 @@ const V = {
         ${S.dm === 'yes' ? `<div class="cols"><label for="kw"><span>Comment word</span><input type="text" id="kw" value="${esc(S.kw)}" placeholder="e.g. GUIDE" autocomplete="off"></label><label for="gift"><span>What they get</span><input type="text" id="gift" value="${esc(S.gift)}" placeholder="e.g. my free UGC starter guide" autocomplete="off"></label></div>
         <p class="hint">Every caption ends with: <b id="ctaLine">Comment ${esc((S.kw || 'WORD').toUpperCase())} and I'll DM you ${esc(S.gift || 'your freebie')}</b>.</p>` : S.dm === 'no' ? '<p class="hint">No problem. Captions end with a question that gets people commenting instead.</p>' : ''}</section>
       <div class="stickers">${metaSticker}</div>
-      <h2 class="sec">Your reels</h2>${MADE ? '' : `<p class="preview">${mine.length ? 'A preview of each reel in the styles you picked, with your hooks. ' : 'Pick styles on the Styles tab and they show here. '}Your finished reels replace these once Claude has made them.</p>`}
-      <div class="reels">${Array.from({length: MADE ? MADE.length : Math.max(S.nReels, mine.length)}, (_, i) => reelCard(i, shown)).join('')}</div>
+      <h2 class="sec">Your reels</h2>${MADE ? '' : `<p class="preview">${ticked ? '' : 'Tick hooks on the <a href="#hooks">Hooks</a> tab and one reel shows here for each. '}${mine.length ? 'A preview of each reel in the styles you picked, with your hooks. ' : 'Pick styles on the Styles tab and they show here. '}Your finished reels replace these once Claude has made them.</p>`}
+      <div class="reels">${Array.from({length: MADE ? MADE.length : (ticked || 3)}, (_, i) => reelCard(i, shown)).join('')}</div>
       ${nFix ? `<div class="nextbar">${copyBtn('fixes', 'Copy: send my ' + nFix + (nFix === 1 ? ' change' : ' changes') + ' to Claude', 'big')}</div>` : ''}
       <section class="card next"><h2>${S.reelFor === 'trial' ? 'Then send them to your phone' : 'Then schedule them'}</h2>
         <ol class="howto"><li>Watch each reel and read its caption.</li><li>Use <b>Choose ▾</b> on each one: approve the ones you love, or ask for a new style, new B-roll, a new caption or a note.</li><li>Made a change or a note? Press <b>Copy: send my changes to Claude</b> (it pops up under your reels) and paste it into your Claude chat. Claude remakes those reels and puts the new versions here. Watch them, then approve or ask for more changes.</li><li>Happy with them? Approve each one, then press the pink button below and paste it into your Claude chat. ${S.reelFor === 'trial' ? 'Claude sends your approved reels to your phone when you ask.' : 'Claude schedules every approved reel in Meta.'}</li></ol>
