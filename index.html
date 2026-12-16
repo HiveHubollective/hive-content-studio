@@ -513,7 +513,7 @@ Only list songs Edits actually shows. Never make one up.`},
 Keep your replies to me short. Never invent numbers.`}
 };
 
-let S = {hooks: {}, looks: [], captions: {}, ok: {}, notes: {}, tnotes: {}, restyle: {}, rebroll: {}, remusic: {}, ownSong: {}, bpick: {}, sent: {}, tstyles: ['T1', 'C1', 'P1', 'M1'], refUrl: '', dm: '', kw: '', gift: '', fMain: '', fAcc: '', kind: 'broll', nHooks: 20, nReels: 5, reelFor: 'schedule', main: '#FFFFFF', acc: '#FF64C4', setup: false, made: false};
+let S = {hooks: {}, looks: [], captions: {}, ok: {}, notes: {}, tnotes: {}, restyle: {}, rebroll: {}, remusic: {}, ownSong: {}, bpick: {}, sent: {}, tstyles: ['T1', 'C1', 'P1', 'M1'], refUrl: '', dm: '', kw: '', gift: '', fMain: '', fAcc: '', kind: 'broll', nHooks: 10, nReels: 5, reelFor: 'schedule', main: '#FFFFFF', acc: '#FF64C4', setup: false, made: false};
 try { S = {...S, ...JSON.parse(localStorage.getItem('studio') || '{}')}; } catch (e) {}
 S.reelFor = 'schedule'; // trial reels are made from approved reels on the Trial reels tab
 S.tposted = S.tposted || {};
@@ -733,8 +733,8 @@ const V = {
         ${S.dm === 'yes' ? `<div class="cols"><label for="kw"><span>Comment word</span><input type="text" id="kw" value="${esc(S.kw)}" placeholder="e.g. GUIDE" autocomplete="off"></label><label for="gift"><span>What they get</span><input type="text" id="gift" value="${esc(S.gift)}" placeholder="e.g. my free UGC starter guide" autocomplete="off"></label></div>
         <p class="hint">Every caption ends with: <b id="ctaLine">Comment ${esc((S.kw || 'WORD').toUpperCase())} and I'll DM you ${esc(S.gift || 'your freebie')}</b>.</p>` : S.dm === 'no' ? '<p class="hint">No problem. Captions end with a question that gets people commenting instead.</p>' : ''}</section>
       <div class="stickers">${metaSticker}</div>
-      <h2 class="sec">Your reels</h2>${MADE ? '' : `<p class="preview">${ticked ? '' : 'Tick hooks on the <a href="#hooks">Hooks</a> tab and one reel shows here for each. '}${mine.length ? 'A preview of each reel in the styles you picked, with your hooks. ' : 'Pick styles on the Styles tab and they show here. '}Your finished reels replace these once Claude has made them.</p>`}
-      <div class="reels">${Array.from({length: MADE ? MADE.length : (ticked || 3)}, (_, i) => reelCard(i, shown)).join('')}</div>
+      <h2 class="sec">Your reels</h2>${MADE ? '' : `<p class="preview">${ticked ? '' : 'One reel for each of your ' + S.nHooks + ' hooks. Tick the ones you like on the <a href="#hooks">Hooks</a> tab and only those show here. '}${mine.length ? 'A preview of each reel in the styles you picked, with your hooks. ' : 'Pick styles on the Styles tab and they show here. '}Your finished reels replace these once Claude has made them.</p>`}
+      <div class="reels">${Array.from({length: Math.max(MADE ? MADE.length : 0, ticked || S.nHooks)}, (_, i) => reelCard(i, shown)).join('')}</div>
       ${nFix ? `<div class="nextbar"><div class="fixwrap">${copyBtn('fixes', 'Copy: send my ' + nFix + (nFix === 1 ? ' change' : ' changes') + ' to Claude', 'big')}<p>Then paste it into your Claude chat. New songs, clips and styles show up here for real once Claude remakes the reels.</p></div></div>` : ''}
       <section class="card next"><h2>${S.reelFor === 'trial' ? 'Then send them to your phone' : 'Then schedule them'}</h2>
         <ol class="howto"><li>Watch each reel and read its caption.</li><li>Use <b>Choose ▾</b> on each one: approve the ones you love, or ask for a new style, new B-roll, a new caption or a note.</li><li>Made a change or a note? Press <b>Copy: send my changes to Claude</b> (it pops up under your reels) and paste it into your Claude chat. Claude remakes those reels and puts the new versions here. Watch them, then approve or ask for more changes.</li><li>Happy with them? Approve each one, then press the pink button below and paste it into your Claude chat. ${S.reelFor === 'trial' ? 'Claude sends your approved reels to your phone when you ask.' : 'Claude schedules every approved reel in Meta.'}</li></ol>
@@ -755,6 +755,12 @@ const V = {
       <p class="hint">Trial reels show to people who don't follow you yet, so you can test hooks without them landing on your grid. Claude turns each reel you approved on <b>Watch reels</b> into <b>3 trial versions</b>, each with a new hook, a new style and different footage, so Instagram sees fresh content. No music in the file: you add a trending song in the Instagram app.</p>
       <div class="row">${todo ? copyBtn('trials', 'Copy: make 3 trial versions of ' + todo + (todo === 1 ? ' reel' : ' reels'), 'big') : `<button class="btn big" type="button" disabled>${ok.length ? 'All your approved reels have trial versions' : 'Approve a reel on Watch reels first'}</button>`}</div>
       <p class="hint">Instagram doesn't share how it decides what's "new", so there's no guarantee. A new hook, style and footage on every version is the best way to make each one count.</p></section>
+      ${!TRIALS ? (() => { const all = window.HIVE_LOOKS || [], mineL = all.filter(l => S.looks.includes(l.code)), pool = (mineL.length >= 3 ? mineL : all).slice(0, 4), hk = myHooks(), n = BCLIPS.length || 4;
+        const vs = [1, 2, 3].map(v => ({v, look: pool[v % pool.length], hook: hk[v % hk.length], clip: mine ? (v % n) + 1 : 0}));
+        return `<h2 class="sec">Example: from reel 1${hk[0] ? ': ' + esc(hk[0]) : ''}</h2><p class="preview">This is what you'll see here: 3 versions of one reel, each with a new hook, a new style and different footage. Yours replace this once Claude makes them.</p>
+        <div class="reels">${vs.map(x => `<div class="reel"><div class="exstage">${x.look ? stage(x.look, 100 + x.v, x.hook, x.clip) : ''}</div><div class="bd"><span class="badge">Example</span><b>Version ${x.v}</b>
+          <p class="hk"><span class="caplab">Hook</span>${esc(x.hook || '')}</p>${x.look ? `<span class="hint" style="font-size:14px">Style: ${esc(x.look.code + ' ' + x.look.name)}</span>` : ''}
+          <div class="row"><button class="btn" type="button" disabled>Copy caption</button><button class="btn" type="button" disabled>✓ I posted it</button></div></div></div>`).join('')}</div>`; })() : ''}
       ${TRIALS ? Object.keys(groups).sort((x, y) => x - y).map(f => `<h2 class="sec">From reel ${f}${MADE && MADE[f - 1] ? ': ' + esc(MADE[f - 1].hook || '') : ''}</h2><div class="reels">${groups[f].map(card).join('')}</div>`).join('') : ''}
       <div class="stickers">${trialSticker}</div>`;
   },
