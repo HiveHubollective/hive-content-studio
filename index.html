@@ -260,7 +260,8 @@ const reelCard = (i, shown) => { const ok = !!S.ok[i], fix = needsFix(i), sent =
   if (a === 'style') panel = `<label class="pnl"><span>Pick a new style</span><select data-restyle="${i}"><option value="">Keep ${esc(look ? look.code + ' ' + look.name : 'this style')}</option>${all.map(l => `<option value="${l.code}" ${S.restyle[i] === l.code ? 'selected' : ''}>${esc(l.code + ' ' + l.name)}</option>`).join('')}</select></label>`;
   if (a === 'broll') panel = `<label class="pnl"><span>What should the new clip show? (blank = any other clip)</span><input data-rebroll="${i}" value="${esc(S.rebroll[i] || '')}" placeholder="e.g. me at the beach, coffee, walking" autocomplete="off"></label>`;
   if (a === 'note') panel = `<label class="pnl"><span>Your note for Claude</span><textarea data-note="${i}" placeholder="e.g. hook text smaller, move it lower, shorter clip">${esc(S.notes[i] || '')}</textarea></label>`;
-  if (a === 'music') panel = `<label class="pnl"><span>${MUSIC ? 'Pick a trending song, or type a vibe' : 'What kind of song? (blank = any other song)'}</span><input data-remusic="${i}" ${MUSIC ? 'list="songs"' : ''} value="${esc(S.remusic[i] || '')}" placeholder="${MUSIC ? 'Click to see trending songs' : 'e.g. upbeat, chill, something trending'}" autocomplete="off"></label>${MUSIC ? `<datalist id="songs">${MUSIC.songs.map(m => `<option value="${esc(m.title + (m.artist ? ' – ' + m.artist : ''))}"></option>`).join('')}</datalist>` : ''}`;
+  if (a === 'music') { const songs = MUSIC ? MUSIC.songs.map(m => m.title + (m.artist ? ' – ' + m.artist : '')) : [], cur = S.remusic[i] || '', own = S.ownSong[i] || (cur && !songs.includes(cur));
+    panel = `<label class="pnl"><span>Pick a song</span><select data-songpick="${i}"><option value="">Any other song</option>${songs.map(t => `<option value="${esc(t)}" ${cur === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}<option value="__own" ${own ? 'selected' : ''}>Something else (type it)</option></select></label>${!MUSIC ? '<p class="hint" style="font-size:14px">Press <b>Copy: get my trending songs</b> above to fill this list.</p>' : ''}${own ? `<label class="pnl"><span>Song name or vibe</span><input data-remusic="${i}" value="${esc(cur)}" placeholder="e.g. upbeat, chill, a song name" autocomplete="off"></label>` : ''}`; }
   if (a === 'caption') panel = `<label class="pnl"><span>Your caption</span><textarea data-cap="${i}">${esc(S.captions[i] || (r && r.caption) || sampleCap())}</textarea></label>`;
   return `<div class="reel${ok ? ' ok' : fix ? ' fix' : ''}">${media}<div class="bd">
     <span class="badge">${ok ? '✓ Approved for scheduling' : fix ? '✎ Changes not sent yet' : sent ? '⏳ Sent to Claude: new version coming' : 'Waiting for you'}</span><b>Reel ${i + 1}</b>
@@ -505,7 +506,7 @@ Only list songs Edits actually shows. Never make one up.`},
 Keep your replies to me short. Never invent numbers.`}
 };
 
-let S = {hooks: {}, looks: [], captions: {}, ok: {}, notes: {}, tnotes: {}, restyle: {}, rebroll: {}, remusic: {}, sent: {}, tstyles: ['T1', 'C1', 'P1', 'M1'], refUrl: '', dm: '', kw: '', gift: '', fMain: '', fAcc: '', kind: 'broll', nHooks: 20, nReels: 5, reelFor: 'schedule', main: '#FFFFFF', acc: '#FF64C4', setup: false, made: false};
+let S = {hooks: {}, looks: [], captions: {}, ok: {}, notes: {}, tnotes: {}, restyle: {}, rebroll: {}, remusic: {}, ownSong: {}, sent: {}, tstyles: ['T1', 'C1', 'P1', 'M1'], refUrl: '', dm: '', kw: '', gift: '', fMain: '', fAcc: '', kind: 'broll', nHooks: 20, nReels: 5, reelFor: 'schedule', main: '#FFFFFF', acc: '#FF64C4', setup: false, made: false};
 try { S = {...S, ...JSON.parse(localStorage.getItem('studio') || '{}')}; } catch (e) {}
 S.reelFor = 'schedule'; // trial reels are made from approved reels on the Trial reels tab
 S.tposted = S.tposted || {};
@@ -809,6 +810,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => {
   if (e.target.dataset.rebroll != null) { S.rebroll[e.target.dataset.rebroll] = e.target.value; save(); keepTyping(e.target, 'rebroll'); return; }
+  if (e.target.dataset.songpick != null) { const i = e.target.dataset.songpick, v = e.target.value; S.ownSong[i] = v === '__own'; S.remusic[i] = v === '__own' ? '' : v; save(); render(); if (S.ownSong[i]) document.querySelector('[data-remusic="' + i + '"]')?.focus(); return; }
   if (e.target.dataset.remusic != null) { S.remusic[e.target.dataset.remusic] = e.target.value; save(); keepTyping(e.target, 'remusic'); return; }
   if (e.target.dataset.cap != null) { S.captions[e.target.dataset.cap] = e.target.value; save(); keepTyping(e.target, 'cap'); return; }
   if (e.target.dataset.note != null) { S.notes[e.target.dataset.note] = e.target.value; save(); keepTyping(e.target, 'note'); return; }
