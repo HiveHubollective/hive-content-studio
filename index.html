@@ -221,6 +221,7 @@ main{padding:30px 0 90px;display:flex;flex-direction:column;gap:24px}
 .chart .bar{fill:var(--ig)}.chart .bar:hover,.chart .bar.on{opacity:.75}
 .legend{display:flex;gap:14px;font-size:14px;color:var(--ink);margin:0 0 6px}.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--card);font-size:13px;line-height:1.4;padding:6px 10px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-110%);display:none;z-index:3}
+.livepv{position:relative}.pvtag{position:absolute;top:10px;left:10px;background:var(--ink);color:var(--card);font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;z-index:3}
 </style>
 <link rel="stylesheet" href="looks/looks.css">
 <script src="looks/stub.js"></script>
@@ -253,12 +254,15 @@ let ACT = {};
 const HK = () => MYHOOKS ? MYHOOKS.filter(h => !h.used) : EXAMPLES;
 const myHooks = () => { const y = HK().filter(h => S.hooks[h.id] === 'y').map(h => h.text); return y.length ? y : HK().map(h => h.text); };
 const reelCard = (i, shown) => { const ok = !!S.ok[i], fix = needsFix(i), sent = !ok && sentFix(i), r = MADE && MADE[i], all = window.HIVE_LOOKS || [];
-  const look = all.find(l => l.code === S.restyle[i]) || shown[i % shown.length], hook = r ? (r.hook || r.title || '') : myHooks()[i % myHooks().length], a = ACT[i] || '';
-  const media = r ? `<div class="rvvid"><video src="${esc(r.file)}" ${r.poster ? `poster="${esc(r.poster)}"` : ''} controls playsinline preload="metadata"></video></div>` : (look ? stage(look, i, hook) : frame(LOOKS[i % 4], null, i));
+  const look = all.find(l => l.code === S.restyle[i]) || (r && r.style && all.find(l => l.code === r.style)) || shown[i % shown.length], hook = r ? (r.hook || r.title || '') : myHooks()[i % myHooks().length], a = ACT[i] || '';
+  const live = look && (S.bpick[i] || (r && S.restyle[i]));
+  const media = live ? `<div class="livepv">${stage(look, i, hook, S.bpick[i])}<span class="pvtag">Preview of your change</span></div>` : r ? `<div class="rvvid"><video src="${esc(r.file)}" ${r.poster ? `poster="${esc(r.poster)}"` : ''} controls playsinline preload="metadata"></video></div>` : (look ? stage(look, i, hook) : frame(LOOKS[i % 4], null, i));
   const tags = [S.restyle[i] ? '🎨 New style: ' + S.restyle[i] : '', S.rebroll[i] != null ? '🎬 New B-roll' : '', S.notes[i] && S.notes[i].trim() ? '✎ Note' : '', S.captions[i] ? '💬 Caption changed' : '', S.remusic[i] != null ? '🎵 New music' : ''].filter(Boolean);
   let panel = '';
   if (a === 'style') panel = `<label class="pnl"><span>Pick a new style</span><select data-restyle="${i}"><option value="">Keep ${esc(look ? look.code + ' ' + look.name : 'this style')}</option>${all.map(l => `<option value="${l.code}" ${S.restyle[i] === l.code ? 'selected' : ''}>${esc(l.code + ' ' + l.name)}</option>`).join('')}</select></label>`;
-  if (a === 'broll') panel = `<label class="pnl"><span>What should the new clip show? (blank = any other clip)</span><input data-rebroll="${i}" value="${esc(S.rebroll[i] || '')}" placeholder="e.g. me at the beach, coffee, walking" autocomplete="off"></label>`;
+  if (a === 'broll') { const c = BCLIPS.find(x => x.n === S.bpick[i]);
+    panel = mine ? `<div class="pnl"><span>${c ? 'Clip ' + c.n + ' of ' + BCLIPS.length + (c.shows ? ': ' + esc(c.shows) : '') : 'Tap to try your other clips on this reel'}</span><div class="row"><button class="btn go" type="button" data-bnext="${i}">🎲 Try another clip</button>${S.bpick[i] ? `<button class="btn" type="button" data-breset="${i}">↩ Keep the original</button>` : ''}</div></div>`
+      : `<label class="pnl"><span>What should the new clip show? (blank = any other clip)</span><input data-rebroll="${i}" value="${esc(S.rebroll[i] || '')}" placeholder="e.g. me at the beach, coffee, walking" autocomplete="off"></label><p class="hint" style="font-size:14px">Connect your B-roll on <b>Start here</b> to flick through your own clips here.</p>`; }
   if (a === 'note') panel = `<label class="pnl"><span>Your note for Claude</span><textarea data-note="${i}" placeholder="e.g. hook text smaller, move it lower, shorter clip">${esc(S.notes[i] || '')}</textarea></label>`;
   if (a === 'music') { const songs = MUSIC ? MUSIC.songs.map(m => m.title + (m.artist ? ' – ' + m.artist : '')) : [], cur = S.remusic[i] || '', own = S.ownSong[i] || (cur && !songs.includes(cur));
     panel = `<label class="pnl"><span>Pick a song</span><select data-songpick="${i}"><option value="">Any other song</option>${songs.map(t => `<option value="${esc(t)}" ${cur === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}<option value="__own" ${own ? 'selected' : ''}>Something else (type it)</option></select></label>${!MUSIC ? '<p class="hint" style="font-size:14px">Press <b>Copy: get my trending songs</b> above to fill this list.</p>' : ''}${own ? `<label class="pnl"><span>Song name or vibe</span><input data-remusic="${i}" value="${esc(cur)}" placeholder="e.g. upbeat, chill, a song name" autocomplete="off"></label>` : ''}`; }
@@ -353,7 +357,7 @@ const CMD = {
   setup: {label: 'set up my studio', text: () => `Set up my content studio.
 1. Ask me, one short question at a time: my Instagram handle, my niche, and where my B-roll folder is on this Mac.
 2. Read every clip in that folder and save a list: file name, length, what happens in it, where faces are, and any moment I look at the camera.
-3. Pick 4 of my best clips. Make a short, muted, small preview of each (about 5 seconds, vertical) and put them in my studio as broll/1.mp4 to broll/4.mp4, plus a small file broll/mine.json containing {"mine": true}, and broll/faces.js: window.MY_FACES = {"1": "...", ..., "4": "..."}, one face map per preview clip (50 rows x 10 columns of digits 0 to 9, how often a face or hair is in each cell across the whole clip, made with Apple Vision face detection), so the previews keep text off my face. That switches the previews from the sample clips to MY B-roll.
+3. Make a short, muted, small preview (about 5 seconds, vertical, 360 wide) of up to 20 of my clips, best and most varied first, and put them in my studio as broll/1.mp4, broll/2.mp4 and so on. Save broll/mine.json listing them: {"mine": true, "clips": [{"n": 1, "file": "IMG_1234.MOV", "shows": "pouring collagen into water"}]}. Also save broll/faces.js: window.MY_FACES = {"1": "...", "2": "...", ...}, one face map per preview clip (50 rows x 10 columns of digits 0 to 9, how often a face or hair is in each cell across the whole clip, made with Apple Vision face detection), so the previews keep text off my face. That switches the previews from the sample clips to MY B-roll.
 4. Check the Edits desktop app is connected to you. If it isn't, tell me the steps to connect it.
 5. Tell me when you're done, in one line.
 ${capRule()}
@@ -458,7 +462,7 @@ ${S.reelFor === 'trial' ? `These are TRIAL REELS, so don't schedule them. When I
 ${capRule()}
 ${RULES}`; }},
   fixes: {label: 'send my changes', text: () => { const fx = [...new Set(Object.keys(S.notes).concat(Object.keys(S.tnotes), Object.keys(S.restyle), Object.keys(S.rebroll), Object.keys(S.captions), Object.keys(S.remusic)))].filter(needsFix).map(Number).sort((x, y) => x - y), fileOf = k => MADE && MADE[k] ? ' (' + MADE[k].file + (MADE[k].src ? ', original: ' + MADE[k].src : '') + ')' : '';
-    return 'Here are the changes I want from my Watch reels tab. Make them now, then republish my studio so I can watch the new versions there. Don\'t schedule or send anything.\n' + (fx.length ? 'Fix these (change ONLY what I asked, keep the rest, put the new version back in the same spot and show me):\n' + fx.map(k => '- Reel ' + (k + 1) + fileOf(k) + ':' + (S.restyle[k] ? ' Change the style to ' + S.restyle[k] + ' ' + ((window.HIVE_LOOKS || []).find(l => l.code === S.restyle[k]) || {}).name + '.' : '') + (S.rebroll[k] != null ? ' Use a different B-roll clip' + (S.rebroll[k].trim() ? ' that shows: ' + S.rebroll[k].trim() : '') + '.' : '') + (S.captions[k] ? ' Use my new caption: "' + S.captions[k] + '".' : '') + (S.remusic[k] != null ? (S.remusic[k].trim() && MUSIC && MUSIC.songs.some(m => m.title + (m.artist ? ' – ' + m.artist : '') === S.remusic[k].trim()) ? ' Change the song to "' + S.remusic[k].trim() + '" from the Trending tab of the Edits music library (use its best-known part)' : ' Change the song to a different one from the Edits music library' + (S.remusic[k].trim() ? ' (' + S.remusic[k].trim() + ')' : '')) + ', not used on any of my other reels.' : '') + (S.notes[k] ? ' ' + S.notes[k] : '') + tn(k).filter(n => n.text.trim()).map(n => '\n    at ' + mmss(n.t) + ': ' + n.text.trim()).join('')).join('\n') + '\n' : '') + 'When you\'re done, tell me which reels changed.\n' + capRule() + '\n' + RULES; }},
+    return 'Here are the changes I want from my Watch reels tab. Make them now, then republish my studio so I can watch the new versions there. Don\'t schedule or send anything.\n' + (fx.length ? 'Fix these (change ONLY what I asked, keep the rest, put the new version back in the same spot and show me):\n' + fx.map(k => '- Reel ' + (k + 1) + fileOf(k) + ':' + (S.restyle[k] ? ' Change the style to ' + S.restyle[k] + ' ' + ((window.HIVE_LOOKS || []).find(l => l.code === S.restyle[k]) || {}).name + '.' : '') + (S.rebroll[k] != null ? (S.bpick[k] ? ' Use this B-roll clip instead: ' + S.rebroll[k] + ' (my preview clip broll/' + S.bpick[k] + '.mp4).' : ' Use a different B-roll clip' + (S.rebroll[k].trim() ? ' that shows: ' + S.rebroll[k].trim() : '') + '.') : '') + (S.captions[k] ? ' Use my new caption: "' + S.captions[k] + '".' : '') + (S.remusic[k] != null ? (S.remusic[k].trim() && MUSIC && MUSIC.songs.some(m => m.title + (m.artist ? ' – ' + m.artist : '') === S.remusic[k].trim()) ? ' Change the song to "' + S.remusic[k].trim() + '" from the Trending tab of the Edits music library (use its best-known part)' : ' Change the song to a different one from the Edits music library' + (S.remusic[k].trim() ? ' (' + S.remusic[k].trim() + ')' : '')) + ', not used on any of my other reels.' : '') + (S.notes[k] ? ' ' + S.notes[k] : '') + tn(k).filter(n => n.text.trim()).map(n => '\n    at ' + mmss(n.t) + ': ' + n.text.trim()).join('')).join('\n') + '\n' : '') + 'When you\'re done, tell me which reels changed.\n' + capRule() + '\n' + RULES; }},
   trials: {label: 'make my trial reels', text: () => { const ok = Object.keys(S.ok).filter(k => S.ok[k] && MADE && +k < MADE.length).map(Number).sort((x, y) => x - y), done = new Set((TRIALS || []).map(t => t.from));
     const todo = ok.filter(k => !done.has(k + 1)), mine = (window.HIVE_LOOKS || []).filter(l => S.looks.includes(l.code)).map(l => l.code + ' ' + l.name);
     return `Make trial reels from my approved reels.
@@ -506,7 +510,7 @@ Only list songs Edits actually shows. Never make one up.`},
 Keep your replies to me short. Never invent numbers.`}
 };
 
-let S = {hooks: {}, looks: [], captions: {}, ok: {}, notes: {}, tnotes: {}, restyle: {}, rebroll: {}, remusic: {}, ownSong: {}, sent: {}, tstyles: ['T1', 'C1', 'P1', 'M1'], refUrl: '', dm: '', kw: '', gift: '', fMain: '', fAcc: '', kind: 'broll', nHooks: 20, nReels: 5, reelFor: 'schedule', main: '#FFFFFF', acc: '#FF64C4', setup: false, made: false};
+let S = {hooks: {}, looks: [], captions: {}, ok: {}, notes: {}, tnotes: {}, restyle: {}, rebroll: {}, remusic: {}, ownSong: {}, bpick: {}, sent: {}, tstyles: ['T1', 'C1', 'P1', 'M1'], refUrl: '', dm: '', kw: '', gift: '', fMain: '', fAcc: '', kind: 'broll', nHooks: 20, nReels: 5, reelFor: 'schedule', main: '#FFFFFF', acc: '#FF64C4', setup: false, made: false};
 try { S = {...S, ...JSON.parse(localStorage.getItem('studio') || '{}')}; } catch (e) {}
 S.reelFor = 'schedule'; // trial reels are made from approved reels on the Trial reels tab
 S.tposted = S.tposted || {};
@@ -551,7 +555,7 @@ const trialSticker = `<div class="sticker pink"><h3>Want to post these as trial 
 // Preview B-roll: broll/1.mp4 to broll/4.mp4. Free placeholder clips ship with the studio;
 // "set up my studio" swaps them for short muted clips from the student's own folder. Missing file = plain gradient.
 const SAMPLE = ['studio', 'bestie', 'c24', 'c26'];
-let mine = false; // true once broll/mine.json exists (set up my studio writes it)
+let mine = false, BCLIPS = []; // mine: broll/mine.json exists (set up my studio writes it). BCLIPS: its clip list, for the B-roll picker
 const src = (i, sample) => mine ? `broll/${(i % 4) + 1}.mp4` : `looks/${sample || SAMPLE[i % 4]}.mp4`;
 const note = () => mine ? '' : '<span class="samp">Sample B-roll. Yours shows here once you connect your folder.</span>';
 const clip = i => `<video src="${src(i)}" muted autoplay loop playsinline preload="metadata" aria-hidden="true" data-b></video>`;
@@ -592,7 +596,7 @@ const sampleCap = () => 'nobody told me my 40s would be this fun 😂\n\nI spent
 
 // Looks are drawn the same way as the Hive Hub Collective dashboard: a placeholder now, the real stage after render (mountStages).
 const fontSel = (id, lab, cur) => `<label for="${id}"><span>${lab}</span><select id="${id}">${Object.entries(window.EDITS_FONTS || {}).map(([t, l]) => `<optgroup label="${esc(t)}">${l.map(f => `<option${f[0] === cur.n ? ' selected' : ''}>${esc(f[0])}</option>`).join('')}</optgroup>`).join('')}</select></label>`;
-const stage = (l, i, hook) => `<div class="stg" data-code="${l.code}" data-i="${i}"${hook ? ` data-hook="${esc(hook)}"` : ''}></div>`;
+const stage = (l, i, hook, clip) => `<div class="stg" data-code="${l.code}" data-i="${i}"${hook ? ` data-hook="${esc(hook)}"` : ''}${clip ? ` data-clip="${clip}"` : ''}></div>`;
 function el(tag, attrs) { const e = document.createElement(tag); for (const k in (attrs || {})) { const v = attrs[k]; if (v == null || v === false) continue;
   if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else if (v === true) { e.setAttribute(k, ''); e[k] = true; } else e.setAttribute(k, v); } return e; }
 const DEFAULT_FONTS = {main: 'Classic', accent: 'Dakota Rough'};
@@ -601,8 +605,8 @@ const fm = () => fontInfo(S.fMain || DEFAULT_FONTS.main), fa = () => fontInfo(S.
 const loaded = new Set(['Outfit', 'Permanent Marker', 'Instrument Serif', 'Caveat Brush', 'DM Mono', 'Courier Prime', 'Special Elite', 'Alfa Slab One', 'Bowlby One', 'DM Sans', 'Syne']);
 function loadFont(g) { if (!g || loaded.has(g)) return; loaded.add(g); document.head.append(el('link', {rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=' + g.replace(/ /g, '+') + '&display=swap'})); }
 const brand = () => { const m = fm(), a = fa(); loadFont(m.g); loadFont(a.g); return {'--main': S.main, '--accent': S.acc, '--box': S.acc, '--fw': "'" + m.g + "'", '--fp': "'" + a.g + "'"}; };
-function lookStage(l, i, hook) {
-  const n = (i % 4) + 1, own = mine && !l.fixed;
+function lookStage(l, i, hook, clip) {
+  const n = clip || (i % (BCLIPS.length || 4)) + 1, own = mine && !l.fixed;
   const mkv = (c, cls) => { const v = el('video', {src: own ? 'broll/' + n + '.mp4' : 'looks/' + c + '.mp4', class: cls || null, muted: true, autoplay: true, loop: true, playsinline: true, preload: 'metadata', 'aria-hidden': 'true'}); v.muted = true;
     v.addEventListener('error', () => v.remove()); if (l.slow) v.addEventListener('loadedmetadata', () => { v.playbackRate = .75; }); return v; };
   if (own) l = {...l, paper: false, canvas: false, clip2: null};
@@ -635,7 +639,7 @@ function putHook(st, ov, hook) {
   whenLaid(st, () => leaves.forEach((e, j) => { const f = Math.max(.38, Math.min(1, Math.sqrt(Math.max(orig[j], 4) / Math.max(parts[j].length, 1)))); if (f < 1) e.style.fontSize = (parseFloat(getComputedStyle(e).fontSize) * f) + 'px'; e.style.overflowWrap = 'break-word'; }));
 }
 function mountStages() { const by = Object.fromEntries((window.HIVE_LOOKS || []).map(l => [l.code, l]));
-  document.querySelectorAll('.stg').forEach(p => { const l = by[p.dataset.code]; if (l) p.replaceWith(lookStage(l, +p.dataset.i, p.dataset.hook)); }); }
+  document.querySelectorAll('.stg').forEach(p => { const l = by[p.dataset.code]; if (l) p.replaceWith(lookStage(l, +p.dataset.i, p.dataset.hook, +p.dataset.clip || 0)); }); }
 function whenLaid(node, fn, n = 0) { if (node.isConnected && node.clientHeight > 20) return fn(); if (n < 120) requestAnimationFrame(() => whenLaid(node, fn, n + 1)); }
 /* Face rule: move the words to the calmest band, away from faces and hair across the whole clip, inside the safe zone (14% to 70%). Face maps: 50 rows x 10 columns, 0 = never a face, 9 = always. */
 function placeText(stage, ov, map) {
@@ -790,7 +794,10 @@ document.addEventListener('click', e => {
   const st = e.target.closest('[data-set]'); if (st) { const k = st.dataset.set, v = st.dataset.v; S[k] = isNaN(v) ? v : Number(v); save(); render(); return; }
   const c = e.target.closest('[data-copy]'); if (c) { copy(c.dataset.copy); return; }
   if (e.target.closest('[data-newbatch]')) { if (!confirm('Start a new batch?\n\nThis clears your approvals, notes and ticked hooks on this page, and copies a message for Claude. Your reels are saved, and anything scheduled stays scheduled.')) return;
-    copy('newbatch'); Object.assign(S, {ok: {}, notes: {}, tnotes: {}, restyle: {}, rebroll: {}, remusic: {}, sent: {}, captions: {}, hooks: {}}); ACT = {}; save(); location.hash = '#hooks'; render(); return; }
+    copy('newbatch'); Object.assign(S, {ok: {}, notes: {}, tnotes: {}, restyle: {}, rebroll: {}, remusic: {}, bpick: {}, ownSong: {}, sent: {}, captions: {}, hooks: {}}); ACT = {}; save(); location.hash = '#hooks'; render(); return; }
+  const bn = e.target.closest('[data-bnext]'); if (bn) { const i = bn.dataset.bnext, cur = S.bpick[i] || ((+i % (BCLIPS.length || 4)) + 1), opts = BCLIPS.filter(x => x.n !== cur); if (!opts.length) { toast('You only have one preview clip.'); return; }
+    const c = opts[Math.floor(Math.random() * opts.length)]; S.bpick[i] = c.n; S.rebroll[i] = (c.file || 'clip ' + c.n) + (c.shows ? ' (' + c.shows + ')' : ''); S.ok[i] = false; save(); render(); return; }
+  const br = e.target.closest('[data-breset]'); if (br) { const i = br.dataset.breset; delete S.bpick[i]; delete S.rebroll[i]; save(); render(); return; }
   const tp = e.target.closest('[data-tpost]'); if (tp) { const k = tp.dataset.tpost; S.tposted[k] = !S.tposted[k]; save(); render(); return; }
   const tc = e.target.closest('[data-tcap]'); if (tc) { const t = (TRIALS || []).find(x => x.file === tc.dataset.tcap); navigator.clipboard.writeText(t ? t.caption || '' : '').then(() => toast('Caption copied.'), () => toast('Select the caption text and copy it.')); return; }
   const ok = e.target.closest('[data-ok]'); if (ok) { const i = ok.dataset.ok; S.ok[i] = !S.ok[i]; if (S.ok[i]) delete S.notes[i]; save(); render(); return; }
@@ -825,8 +832,8 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.dataset.act != null) { const i = t.dataset.act, v = t.value;
-    if (v === 'approve') { S.ok[i] = !S.ok[i]; if (S.ok[i]) { delete S.notes[i]; delete S.tnotes[i]; delete S.restyle[i]; delete S.rebroll[i]; delete S.remusic[i]; delete S.sent[i]; } ACT[i] = ''; save(); render(); toast(S.ok[i] ? 'Approved for scheduling' : 'Un-approved'); return; }
-    ACT[i] = v; if (v === 'broll' && S.rebroll[i] == null) S.rebroll[i] = ''; if (v === 'music' && S.reelFor !== 'trial' && S.remusic[i] == null) S.remusic[i] = ''; if (v) S.ok[i] = false; save(); render(); document.querySelector('[data-restyle="' + i + '"],[data-rebroll="' + i + '"],[data-note="' + i + '"],[data-cap="' + i + '"],[data-remusic="' + i + '"]')?.focus(); return; }
+    if (v === 'approve') { S.ok[i] = !S.ok[i]; if (S.ok[i]) { delete S.notes[i]; delete S.tnotes[i]; delete S.restyle[i]; delete S.rebroll[i]; delete S.remusic[i]; delete S.bpick[i]; delete S.sent[i]; } ACT[i] = ''; save(); render(); toast(S.ok[i] ? 'Approved for scheduling' : 'Un-approved'); return; }
+    ACT[i] = v; if (v === 'broll' && !mine && S.rebroll[i] == null) S.rebroll[i] = ''; if (v === 'music' && S.reelFor !== 'trial' && S.remusic[i] == null) S.remusic[i] = ''; if (v) S.ok[i] = false; save(); render(); document.querySelector('[data-restyle="' + i + '"],[data-rebroll="' + i + '"],[data-note="' + i + '"],[data-cap="' + i + '"],[data-remusic="' + i + '"]')?.focus(); return; }
   if (t.dataset.restyle != null) { const i = t.dataset.restyle; if (t.value) S.restyle[i] = t.value; else delete S.restyle[i]; save(); render(); return; }
 });
 addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
@@ -839,7 +846,7 @@ fetch('data/music.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).
 fetch('made/trial/trials.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (j && Array.isArray(j.trials) && j.trials.length) { TRIALS = j.trials; render(); } }).catch(() => {});
 fetch('made/reels.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (j && Array.isArray(j.reels) && j.reels.length) { MADE = j.reels; render(); } }).catch(() => {});
 fetch('data/posts.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (j && Array.isArray(j.posts)) { CAL = j; render(); } }).catch(() => {});
-fetch('broll/mine.json', {cache: 'no-store'}).then(r => { if (r.ok) { mine = true; S.setup = true; render(); } }).catch(() => {});
+fetch('broll/mine.json', {cache: 'no-store'}).then(r => r.ok ? r.json().catch(() => ({})) : null).then(j => { if (j) { mine = true; S.setup = true; BCLIPS = Array.isArray(j.clips) && j.clips.length ? j.clips : [1, 2, 3, 4].map(n => ({n})); render(); } }).catch(() => {});
 render();
 }
 </script>
