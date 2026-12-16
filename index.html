@@ -433,10 +433,6 @@ Reel: ${S.refUrl || '[paste the link here]'}
 {"styles": [{"name": "short name", "from": "the link", "what": "one or two plain sentences: what it looks like and when each part lands"}]}
 5. Tell me in one line that it's on my Watch reels tab under "Copied from reels you love".
 ${RULES}`},
-  fixes: {label: 'fix my reels', text: () => `Fix these reels in my studio. Change ONLY what I asked, keep everything else the same, and put the new version back on my Watch reels tab in the same spot.
-${Object.keys(S.notes).filter(k => S.notes[k] && !S.ok[k]).map(k => '- Reel ' + (+k + 1) + ': ' + S.notes[k]).join('\n')}
-${capRule()}
-${RULES}`},
   meta: {label: 'send my approvals', text: () => { const ok = Object.keys(S.ok).filter(k => S.ok[k] && (!MADE || +k < MADE.length)).map(Number).sort((x, y) => x - y), fx = [...new Set(Object.keys(S.notes).concat(Object.keys(S.tnotes), Object.keys(S.restyle), Object.keys(S.rebroll), Object.keys(S.captions)))].filter(needsFix).map(Number).sort((x, y) => x - y), fileOf = k => MADE && MADE[k] ? ' (' + MADE[k].file + (MADE[k].src ? ', original: ' + MADE[k].src : '') + ')' : '';
     const cap = k => S.captions[k] ? ' (caption as I edited it: "' + S.captions[k] + '")' : '';
     return `Here are my approvals from my Watch reels tab.
@@ -448,6 +444,8 @@ ${fx.length ? 'Fix these first (change ONLY what I asked, keep the rest, put the
 4. Show me the list of what's scheduled when you finish.`}
 ${capRule()}
 ${RULES}`; }},
+  fixes: {label: 'send my changes', text: () => { const m = CMD.meta.text(), a = m.indexOf('Fix these first'), b = m.search(/These are TRIAL REELS|Schedule the approved reels/), c = m.indexOf('My caption rule:');
+    return 'Here are the changes I want from my Watch reels tab. Make them now, then republish my studio so I can watch the new versions there. Don\'t schedule or send anything yet.\n' + (a < 0 ? '' : m.slice(a, b < 0 ? c : b).replace('Fix these first', 'Fix these')) + '\nWhen you\'re done, tell me which reels changed.\n' + m.slice(c); }},
   numbers: {label: 'check my results every day', text: () => `Set up a daily results check for my studio's Calendar tab.
 1. Use the Claude desktop app's scheduled tasks to make a task called "Studio results" that runs every day at 9am. Then run it once now.
 2. What the task does each time:
@@ -459,7 +457,7 @@ ${RULES}`; }},
      {"updated": "YYYY-MM-DD", "followers": {"ig": 0, "fb": 0}, "posts": [{"date": "YYYY-MM-DD", "title": "first caption line", "status": "posted or scheduled", "trial": false, "views": 0, "likes": 0, "comments": 0, "saves": 0, "shares": 0, "follows": 0}]}
 3. Only use numbers Meta shows. If a number isn't there, leave it out. Never guess.
 4. Tell me in one line when it's set up.
-${RULES}`}
+Keep your replies to me short. Never invent numbers.`}
 };
 
 let S = {hooks: {}, looks: [], captions: {}, ok: {}, notes: {}, tnotes: {}, restyle: {}, rebroll: {}, tstyles: ['T1', 'C1', 'P1', 'M1'], refUrl: '', dm: '', kw: '', gift: '', fMain: '', fAcc: '', kind: 'broll', nHooks: 20, nReels: 5, reelFor: 'schedule', main: '#FFFFFF', acc: '#FF64C4', setup: false, made: false};
@@ -473,6 +471,8 @@ const liked = () => Object.values(S.hooks).filter(v => v === 'y').length;
 const done = {start: () => S.setup, hooks: () => liked() > 0, styles: () => S.looks.length > 0, reels: () => S.made, trial: () => false, numbers: () => !!CAL};
 
 function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 4200); }
+const fixCount = () => [...new Set(Object.keys(S.notes).concat(Object.keys(S.tnotes), Object.keys(S.restyle), Object.keys(S.rebroll), Object.keys(S.captions)))].filter(needsFix).length;
+const keepTyping = (el, k) => { const fb = document.querySelector('[data-copy=fixes]'), n0 = fixCount(); if (fb && n0) { fb.textContent = 'Copy: send my ' + n0 + (n0 === 1 ? ' change' : ' changes') + ' to Claude'; return; } const n = el.selectionStart, id = el.dataset[k]; render(); const t = document.querySelector('[data-' + k + '="' + id + '"]'); if (t) { t.focus(); t.setSelectionRange(n, n); } };
 async function copy(key) {
   const text = CMD[key].text();
   try { await navigator.clipboard.writeText(text); }
@@ -653,9 +653,10 @@ const V = {
       <div class="stickers">${metaSticker}</div>
       <h2 class="sec">Your reels</h2>${MADE ? '' : `<p class="preview">${mine.length ? 'A preview of each reel in the styles you picked, with your hooks. ' : 'Pick styles on the Styles tab and they show here. '}Your finished reels replace these once Claude has made them.</p>`}
       <div class="reels">${Array.from({length: MADE ? MADE.length : Math.max(S.nReels, mine.length)}, (_, i) => reelCard(i, shown)).join('')}</div>
+      ${nFix ? `<div class="nextbar">${copyBtn('fixes', 'Copy: send my ' + nFix + (nFix === 1 ? ' change' : ' changes') + ' to Claude', 'big')}</div>` : ''}
       <section class="card next"><h2>${S.reelFor === 'trial' ? 'Then send them to your phone' : 'Then schedule them'}</h2>
-        <ol class="howto"><li>Watch each reel and read its caption.</li><li>Use <b>Choose ▾</b> on each one: approve the ones you love, or ask for a new style, new B-roll, a new caption or a note.</li><li>Press the pink button and paste it into your Claude chat. ${S.reelFor === 'trial' ? 'Claude fixes any changes, then sends your approved reels to your phone when you ask.' : 'Claude fixes any changes, then schedules every approved reel in Meta.'} One button does both.</li></ol>
-        <div class="row">${nOk || nFix ? copyBtn('meta', 'Copy: ' + [nOk ? (S.reelFor === 'trial' ? 'send ' : 'schedule ') + nOk + ' approved' : '', nFix ? 'fix ' + nFix : ''].filter(Boolean).join(' + '), 'big') : '<button class="btn big" type="button" disabled>Approve a reel first</button>'}</div></section>`
+        <ol class="howto"><li>Watch each reel and read its caption.</li><li>Use <b>Choose ▾</b> on each one: approve the ones you love, or ask for a new style, new B-roll, a new caption or a note.</li><li>Made a change or a note? Press <b>Copy: send my changes to Claude</b> (it pops up under your reels) and paste it into your Claude chat. Claude remakes those reels and puts the new versions here.</li><li>Happy with them? Press the pink button below and paste it into your Claude chat. ${S.reelFor === 'trial' ? 'Claude sends your approved reels to your phone when you ask.' : 'Claude schedules every approved reel in Meta.'}</li></ol>
+        <div class="row">${nOk ? copyBtn('meta', 'Copy: ' + (S.reelFor === 'trial' ? 'send ' : 'schedule ') + nOk + ' approved' + (nFix ? ' + fix ' + nFix : ''), 'big') : '<button class="btn big" type="button" disabled>Approve a reel first</button>'}</div></section>`
   },
   trial() {
     return `<section class="card"><h2>Trial reels</h2>
@@ -715,9 +716,9 @@ document.addEventListener('click', e => {
   const l = e.target.closest('[data-look]'); if (l) { const id = l.dataset.look; S.looks = S.looks.includes(id) ? S.looks.filter(x => x !== id) : [...S.looks, id]; save(); render(); }
 });
 document.addEventListener('input', e => {
-  if (e.target.dataset.rebroll != null) { S.rebroll[e.target.dataset.rebroll] = e.target.value; save(); return; }
-  if (e.target.dataset.cap != null) { S.captions[e.target.dataset.cap] = e.target.value; save(); return; }
-  if (e.target.dataset.note != null) { S.notes[e.target.dataset.note] = e.target.value; save(); const b = document.querySelector('[data-copy=fixes]'); if (!b) { const n = e.target.selectionStart; render(); const t = document.querySelector('[data-note="' + e.target.dataset.note + '"]'); if (t) { t.focus(); t.setSelectionRange(n, n); } } return; }
+  if (e.target.dataset.rebroll != null) { S.rebroll[e.target.dataset.rebroll] = e.target.value; save(); keepTyping(e.target, 'rebroll'); return; }
+  if (e.target.dataset.cap != null) { S.captions[e.target.dataset.cap] = e.target.value; save(); keepTyping(e.target, 'cap'); return; }
+  if (e.target.dataset.note != null) { S.notes[e.target.dataset.note] = e.target.value; save(); keepTyping(e.target, 'note'); return; }
   if (e.target.id === 'coverWord') { S.coverWord = e.target.value.trim(); save(); document.querySelectorAll('[data-cover]').forEach(x => { x.textContent = (S.coverWord || 'FORTY').toUpperCase(); }); return; }
   if (e.target.id === 'refUrl') { S.refUrl = e.target.value.trim(); save(); return; }
   if (e.target.dataset.tnote != null) { const n = tn(e.target.dataset.tnote)[+e.target.dataset.j]; if (n) { n.text = e.target.value; save(); } return; }
