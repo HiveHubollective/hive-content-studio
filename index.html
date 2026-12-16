@@ -10,7 +10,7 @@
 <style>:root{color-scheme:light dark;
   --bg:light-dark(#fbf5f8,#150b12);--card:light-dark(#fff,#21121c);--sunk:light-dark(#f4e9ef,#2c1825);
   --ink:light-dark(#24101c,#f6ecf2);--muted:light-dark(#7a6170,#b39fac);--line:light-dark(#ecdde5,#3a2532);
-  --pink:#ff2d87;--band:light-dark(#ff2d87,#c41766);--soft:light-dark(#ffe1ee,#3d1430);--ok:light-dark(#178a55,#4fc48f);--no:light-dark(#b23a5b,#f07c9c)}
+  --pink:#ff2d87;--band:light-dark(#ff2d87,#c41766);--soft:light-dark(#ffe1ee,#3d1430);--ok:light-dark(#178a55,#4fc48f);--no:light-dark(#b23a5b,#f07c9c);--ig:light-dark(#e0186f,#f0478f);--fb:light-dark(#2f6fd6,#5b8ff0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'DM Sans',system-ui,sans-serif;overflow-x:clip}
@@ -213,6 +213,14 @@ main{padding:30px 0 90px;display:flex;flex-direction:column;gap:24px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#24101c;color:#fff;padding:14px 20px;border-radius:14px;z-index:20;max-width:92vw;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.chart{position:relative}.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart .grid{stroke:var(--line);stroke-width:1}.chart .ax{fill:var(--muted);font:12px 'DM Sans',system-ui,sans-serif}
+.chart .lbl{fill:var(--ink);font:600 13px 'DM Sans',system-ui,sans-serif}.chart .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.chart .hair{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3}.chart .dot{stroke:var(--card);stroke-width:2}
+.chart .bar{fill:var(--ig)}.chart .bar:hover,.chart .bar.on{opacity:.75}
+.legend{display:flex;gap:14px;font-size:14px;color:var(--ink);margin:0 0 6px}.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--card);font-size:13px;line-height:1.4;padding:6px 10px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-110%);display:none;z-index:3}
 </style>
 <link rel="stylesheet" href="looks/looks.css">
 <script src="looks/stub.js"></script>
@@ -236,22 +244,26 @@ main{padding:30px 0 90px;display:flex;flex-direction:column;gap:24px}
 {
 const mmss = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
 const tn = k => S.tnotes[k] || [];
-const needsFix = k => (!MADE || +k < MADE.length) && !S.ok[k] && ((S.notes[k] && S.notes[k].trim()) || tn(k).length > 0 || !!S.restyle[k] || S.rebroll[k] != null || !!S.captions[k]);
-const ACTS = [['style', '🎨 Change style'], ['broll', '🎬 Change B-roll'], ['note', '✎ Note for Claude'], ['caption', '💬 Change caption'], ['approve', '✓ Approve for scheduling']];
+const sig = k => JSON.stringify([S.notes[k] || '', tn(k), S.restyle[k] || '', S.rebroll[k] == null ? null : S.rebroll[k], S.captions[k] || '', S.remusic[k] == null ? null : S.remusic[k]]);
+const hasChange = k => (!MADE || +k < MADE.length) && !S.ok[k] && ((S.notes[k] && S.notes[k].trim()) || tn(k).length > 0 || !!S.restyle[k] || S.rebroll[k] != null || !!S.captions[k] || S.remusic[k] != null);
+const sentFix = k => hasChange(k) && S.sent[k] === sig(k);
+const needsFix = k => hasChange(k) && S.sent[k] !== sig(k);
+const ACTS = [['style', '🎨 Change style'], ['broll', '🎬 Change B-roll'], ['note', '✎ Note for Claude'], ['caption', '💬 Change caption'], ['music', '🎵 Change music'], ['approve', '✓ Approve for scheduling']];
 let ACT = {};
 const HK = () => MYHOOKS || EXAMPLES;
 const myHooks = () => { const y = HK().filter(h => S.hooks[h.id] === 'y').map(h => h.text); return y.length ? y : HK().map(h => h.text); };
-const reelCard = (i, shown) => { const ok = !!S.ok[i], fix = needsFix(i), r = MADE && MADE[i], all = window.HIVE_LOOKS || [];
+const reelCard = (i, shown) => { const ok = !!S.ok[i], fix = needsFix(i), sent = !ok && sentFix(i), r = MADE && MADE[i], all = window.HIVE_LOOKS || [];
   const look = all.find(l => l.code === S.restyle[i]) || shown[i % shown.length], hook = r ? (r.hook || r.title || '') : myHooks()[i % myHooks().length], a = ACT[i] || '';
   const media = r ? `<div class="rvvid"><video src="${esc(r.file)}" ${r.poster ? `poster="${esc(r.poster)}"` : ''} controls playsinline preload="metadata"></video></div>` : (look ? stage(look, i, hook) : frame(LOOKS[i % 4], null, i));
-  const tags = [S.restyle[i] ? '🎨 New style: ' + S.restyle[i] : '', S.rebroll[i] != null ? '🎬 New B-roll' : '', S.notes[i] && S.notes[i].trim() ? '✎ Note' : '', S.captions[i] ? '💬 Caption changed' : ''].filter(Boolean);
+  const tags = [S.restyle[i] ? '🎨 New style: ' + S.restyle[i] : '', S.rebroll[i] != null ? '🎬 New B-roll' : '', S.notes[i] && S.notes[i].trim() ? '✎ Note' : '', S.captions[i] ? '💬 Caption changed' : '', S.remusic[i] != null ? '🎵 New music' : ''].filter(Boolean);
   let panel = '';
   if (a === 'style') panel = `<label class="pnl"><span>Pick a new style</span><select data-restyle="${i}"><option value="">Keep ${esc(look ? look.code + ' ' + look.name : 'this style')}</option>${all.map(l => `<option value="${l.code}" ${S.restyle[i] === l.code ? 'selected' : ''}>${esc(l.code + ' ' + l.name)}</option>`).join('')}</select></label>`;
   if (a === 'broll') panel = `<label class="pnl"><span>What should the new clip show? (blank = any other clip)</span><input data-rebroll="${i}" value="${esc(S.rebroll[i] || '')}" placeholder="e.g. me at the beach, coffee, walking" autocomplete="off"></label>`;
   if (a === 'note') panel = `<label class="pnl"><span>Your note for Claude</span><textarea data-note="${i}" placeholder="e.g. hook text smaller, move it lower, shorter clip">${esc(S.notes[i] || '')}</textarea></label>`;
+  if (a === 'music') panel = S.reelFor === 'trial' ? `<p class="pnl hint">Trial reels have no song in the file: you add a trending one in the Instagram app with <b>Add audio</b>.</p>` : `<label class="pnl"><span>What kind of song? (blank = any other song)</span><input data-remusic="${i}" value="${esc(S.remusic[i] || '')}" placeholder="e.g. upbeat, chill, something trending" autocomplete="off"></label>`;
   if (a === 'caption') panel = `<label class="pnl"><span>Your caption</span><textarea data-cap="${i}">${esc(S.captions[i] || (r && r.caption) || sampleCap())}</textarea></label>`;
   return `<div class="reel${ok ? ' ok' : fix ? ' fix' : ''}">${media}<div class="bd">
-    <span class="badge">${ok ? '✓ Approved for scheduling' : fix ? '✎ Changes asked for' : 'Waiting for you'}</span><b>Reel ${i + 1}</b>
+    <span class="badge">${ok ? '✓ Approved for scheduling' : fix ? '✎ Changes not sent yet' : sent ? '⏳ Sent to Claude: new version coming' : 'Waiting for you'}</span><b>Reel ${i + 1}</b>
     <p class="hk"><span class="caplab">Hook</span>${esc(hook)}</p>
     ${look && !r ? `<span class="hint" style="font-size:14px">Style: ${esc(look.code + ' ' + look.name)}</span>` : ''}
     <div class="cap"><span class="caplab">Caption</span><p>${esc(S.captions[i] || (r && r.caption) || sampleCap())}</p></div>
@@ -433,19 +445,19 @@ Reel: ${S.refUrl || '[paste the link here]'}
 {"styles": [{"name": "short name", "from": "the link", "what": "one or two plain sentences: what it looks like and when each part lands"}]}
 5. Tell me in one line that it's on my Watch reels tab under "Copied from reels you love".
 ${RULES}`},
-  meta: {label: 'send my approvals', text: () => { const ok = Object.keys(S.ok).filter(k => S.ok[k] && (!MADE || +k < MADE.length)).map(Number).sort((x, y) => x - y), fx = [...new Set(Object.keys(S.notes).concat(Object.keys(S.tnotes), Object.keys(S.restyle), Object.keys(S.rebroll), Object.keys(S.captions)))].filter(needsFix).map(Number).sort((x, y) => x - y), fileOf = k => MADE && MADE[k] ? ' (' + MADE[k].file + (MADE[k].src ? ', original: ' + MADE[k].src : '') + ')' : '';
+  meta: {label: 'send my approvals', text: () => { const ok = Object.keys(S.ok).filter(k => S.ok[k] && (!MADE || +k < MADE.length)).map(Number).sort((x, y) => x - y), fileOf = k => MADE && MADE[k] ? ' (' + MADE[k].file + (MADE[k].src ? ', original: ' + MADE[k].src : '') + ')' : '';
     const cap = k => S.captions[k] ? ' (caption as I edited it: "' + S.captions[k] + '")' : '';
     return `Here are my approvals from my Watch reels tab.
 Approved: ${ok.length ? ok.map(k => 'Reel ' + (k + 1) + fileOf(k) + cap(k)).join(', ') : 'none yet'}.
-${fx.length ? 'Fix these first (change ONLY what I asked, keep the rest, put the new version back in the same spot and show me):\n' + fx.map(k => '- Reel ' + (k + 1) + fileOf(k) + ':' + (S.restyle[k] ? ' Change the style to ' + S.restyle[k] + ' ' + ((window.HIVE_LOOKS || []).find(l => l.code === S.restyle[k]) || {}).name + '.' : '') + (S.rebroll[k] != null ? ' Use a different B-roll clip' + (S.rebroll[k].trim() ? ' that shows: ' + S.rebroll[k].trim() : '') + '.' : '') + (S.captions[k] ? ' Use my new caption: "' + S.captions[k] + '".' : '') + (S.notes[k] ? ' ' + S.notes[k] : '') + tn(k).filter(n => n.text.trim()).map(n => '\n    at ' + mmss(n.t) + ': ' + n.text.trim()).join('')).join('\n') + '\n' : ''}${S.reelFor === 'trial' ? `These are TRIAL REELS, so don't schedule them. When I open this chat on my phone and say "send me a reel", send me one approved video and its caption, about 2 a day.` : `Schedule the approved reels to Meta now:
+${S.reelFor === 'trial' ? `These are TRIAL REELS, so don't schedule them. When I open this chat on my phone and say "send me a reel", send me one approved video and its caption, about 2 a day.` : `Schedule the approved reels to Meta now:
 1. Open Meta Business Suite in your built-in browser. Check it's on MY Instagram and Facebook account before you do anything.
 2. Schedule each approved reel to Instagram and Facebook with its caption, one a day from tomorrow.
 3. You can't pick files on my computer. When the upload window opens, stop and tell me the exact file name to pick, then carry on when I say done.
 4. Show me the list of what's scheduled when you finish.`}
 ${capRule()}
 ${RULES}`; }},
-  fixes: {label: 'send my changes', text: () => { const m = CMD.meta.text(), a = m.indexOf('Fix these first'), b = m.search(/These are TRIAL REELS|Schedule the approved reels/), c = m.indexOf('My caption rule:');
-    return 'Here are the changes I want from my Watch reels tab. Make them now, then republish my studio so I can watch the new versions there. Don\'t schedule or send anything yet.\n' + (a < 0 ? '' : m.slice(a, b < 0 ? c : b).replace('Fix these first', 'Fix these')) + '\nWhen you\'re done, tell me which reels changed.\n' + m.slice(c); }},
+  fixes: {label: 'send my changes', text: () => { const fx = [...new Set(Object.keys(S.notes).concat(Object.keys(S.tnotes), Object.keys(S.restyle), Object.keys(S.rebroll), Object.keys(S.captions), Object.keys(S.remusic)))].filter(needsFix).map(Number).sort((x, y) => x - y), fileOf = k => MADE && MADE[k] ? ' (' + MADE[k].file + (MADE[k].src ? ', original: ' + MADE[k].src : '') + ')' : '';
+    return 'Here are the changes I want from my Watch reels tab. Make them now, then republish my studio so I can watch the new versions there. Don\'t schedule or send anything.\n' + (fx.length ? 'Fix these (change ONLY what I asked, keep the rest, put the new version back in the same spot and show me):\n' + fx.map(k => '- Reel ' + (k + 1) + fileOf(k) + ':' + (S.restyle[k] ? ' Change the style to ' + S.restyle[k] + ' ' + ((window.HIVE_LOOKS || []).find(l => l.code === S.restyle[k]) || {}).name + '.' : '') + (S.rebroll[k] != null ? ' Use a different B-roll clip' + (S.rebroll[k].trim() ? ' that shows: ' + S.rebroll[k].trim() : '') + '.' : '') + (S.captions[k] ? ' Use my new caption: "' + S.captions[k] + '".' : '') + (S.remusic[k] != null ? ' Change the song to a different one from the Edits music library' + (S.remusic[k].trim() ? ' (' + S.remusic[k].trim() + ')' : '') + ', not used on any of my other reels.' : '') + (S.notes[k] ? ' ' + S.notes[k] : '') + tn(k).filter(n => n.text.trim()).map(n => '\n    at ' + mmss(n.t) + ': ' + n.text.trim()).join('')).join('\n') + '\n' : '') + 'When you\'re done, tell me which reels changed.\n' + capRule() + '\n' + RULES; }},
   numbers: {label: 'check my results every day', text: () => `Set up a daily results check for my studio's Calendar tab.
 1. Use the Claude desktop app's scheduled tasks to make a task called "Studio results" that runs every day at 9am. Then run it once now.
 2. What the task does each time:
@@ -453,14 +465,14 @@ ${RULES}`; }},
    - Read every reel I posted in the last 60 days, and everything scheduled in the Planner.
    - For each one: the date, the first line of its caption, whether it's posted or scheduled, whether it was a trial reel, and its views, likes, comments, saves, shares and follows.
    - Read my Instagram followers and Facebook followers.
-   - Save it in my studio as data/posts.json in this shape, then republish my studio:
-     {"updated": "YYYY-MM-DD", "followers": {"ig": 0, "fb": 0}, "posts": [{"date": "YYYY-MM-DD", "title": "first caption line", "status": "posted or scheduled", "trial": false, "views": 0, "likes": 0, "comments": 0, "saves": 0, "shares": 0, "follows": 0}]}
+   - Save it in my studio as data/posts.json in this shape, then republish my studio. Keep every entry already in "history" and add today's follower counts to the end (one entry per day; replace today's if it's already there):
+     {"updated": "YYYY-MM-DD", "followers": {"ig": 0, "fb": 0}, "history": [{"date": "YYYY-MM-DD", "ig": 0, "fb": 0}], "posts": [{"date": "YYYY-MM-DD", "title": "first caption line", "status": "posted or scheduled", "trial": false, "views": 0, "likes": 0, "comments": 0, "saves": 0, "shares": 0, "follows": 0}]}
 3. Only use numbers Meta shows. If a number isn't there, leave it out. Never guess.
 4. Tell me in one line when it's set up.
 Keep your replies to me short. Never invent numbers.`}
 };
 
-let S = {hooks: {}, looks: [], captions: {}, ok: {}, notes: {}, tnotes: {}, restyle: {}, rebroll: {}, tstyles: ['T1', 'C1', 'P1', 'M1'], refUrl: '', dm: '', kw: '', gift: '', fMain: '', fAcc: '', kind: 'broll', nHooks: 20, nReels: 5, reelFor: 'schedule', main: '#FFFFFF', acc: '#FF64C4', setup: false, made: false};
+let S = {hooks: {}, looks: [], captions: {}, ok: {}, notes: {}, tnotes: {}, restyle: {}, rebroll: {}, remusic: {}, sent: {}, tstyles: ['T1', 'C1', 'P1', 'M1'], refUrl: '', dm: '', kw: '', gift: '', fMain: '', fAcc: '', kind: 'broll', nHooks: 20, nReels: 5, reelFor: 'schedule', main: '#FFFFFF', acc: '#FF64C4', setup: false, made: false};
 try { S = {...S, ...JSON.parse(localStorage.getItem('studio') || '{}')}; } catch (e) {}
 S.looks = (S.looks || []).filter(x => /^HV\d+$/.test(x));
 const save = () => { try { localStorage.setItem('studio', JSON.stringify(S)); } catch (e) {} };
@@ -471,12 +483,19 @@ const liked = () => Object.values(S.hooks).filter(v => v === 'y').length;
 const done = {start: () => S.setup, hooks: () => liked() > 0, styles: () => S.looks.length > 0, reels: () => S.made, trial: () => false, numbers: () => !!CAL};
 
 function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 4200); }
-const fixCount = () => [...new Set(Object.keys(S.notes).concat(Object.keys(S.tnotes), Object.keys(S.restyle), Object.keys(S.rebroll), Object.keys(S.captions)))].filter(needsFix).length;
+const fixCount = () => [...new Set(Object.keys(S.notes).concat(Object.keys(S.tnotes), Object.keys(S.restyle), Object.keys(S.rebroll), Object.keys(S.captions), Object.keys(S.remusic)))].filter(needsFix).length;
 const keepTyping = (el, k) => { const fb = document.querySelector('[data-copy=fixes]'), n0 = fixCount(); if (fb && n0) { fb.textContent = 'Copy: send my ' + n0 + (n0 === 1 ? ' change' : ' changes') + ' to Claude'; return; } const n = el.selectionStart, id = el.dataset[k]; render(); const t = document.querySelector('[data-' + k + '="' + id + '"]'); if (t) { t.focus(); t.setSelectionRange(n, n); } };
+document.addEventListener('pointermove', e => { const c = e.target.closest && e.target.closest('[data-chart=line]'); document.querySelectorAll('[data-chart=line]').forEach(o => { if (o !== c) { o.querySelector('.hov').style.display = 'none'; o.querySelector('.tip').style.display = 'none'; } });
+  if (!c) return; const svg = c.querySelector('svg'), H = JSON.parse(c.dataset.h), [L, R, W, Ht] = c.dataset.geo.split(',').map(Number), bx = svg.getBoundingClientRect(), sx = (e.clientX - bx.left) * W / bx.width;
+  const i = Math.max(0, Math.min(H.length - 1, Math.round((sx - L) / (W - L - R) * (H.length - 1)))), px = L + i * (W - L - R) / (H.length - 1), g = c.querySelector('.hov'), [ln, dot] = g.children;
+  ln.setAttribute('x1', px); ln.setAttribute('x2', px); dot.setAttribute('cx', px); dot.setAttribute('cy', H[i][2]); g.style.display = '';
+  const tip = c.querySelector('.tip'); tip.innerHTML = '<b>' + shortDate(H[i][0]) + '</b> · ' + c.dataset.name + ' ' + H[i][1].toLocaleString('en-AU'); tip.style.display = 'block';
+  tip.style.left = Math.max(70, Math.min(bx.width - 70, px * bx.width / W)) + 'px'; tip.style.top = (H[i][2] * bx.height / Ht) + 'px'; });
 async function copy(key) {
   const text = CMD[key].text();
   try { await navigator.clipboard.writeText(text); }
   catch (e) { const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); try { document.execCommand('copy'); } catch (e2) {} t.remove(); }
+  if (key === 'fixes') { Object.keys(S.notes).concat(Object.keys(S.tnotes), Object.keys(S.restyle), Object.keys(S.rebroll), Object.keys(S.captions), Object.keys(S.remusic)).forEach(k => { if (needsFix(k)) S.sent[k] = sig(k); }); save(); render(); }
   toast('Copied “' + CMD[key].label + '”. Now paste it into your Claude chat and press Enter.');
 }
 const pick = (k, opts) => `<span class="seg">${opts.map(o => { const [v, t] = Array.isArray(o) ? o : [o, o]; return `<button type="button" data-set="${k}" data-v="${v}" aria-pressed="${S[k] == v}">${esc(t)}</button>`; }).join('')}</span>`;
@@ -501,10 +520,32 @@ const src = (i, sample) => mine ? `broll/${(i % 4) + 1}.mp4` : `looks/${sample |
 const note = () => mine ? '' : '<span class="samp">Sample B-roll. Yours shows here once you connect your folder.</span>';
 const clip = i => `<video src="${src(i)}" muted autoplay loop playsinline preload="metadata" aria-hidden="true" data-b></video>`;
 let secPick = 'all', editCap = -1, calOff = 0, CAL = null, MADE = null, MYSTYLES = [], MYHOOKS = null;
+// Calendar charts: followers over time (2 lines, one axis) and follows from reels per week (bars). Hover shows the numbers.
+const niceMax = v => { const p = Math.pow(10, Math.floor(Math.log10(v || 1))); return [1, 2, 2.5, 5, 10].map(m => m * p).find(m => m >= v) || v; };
+const shortDate = k => new Date(k + 'T00:00').toLocaleDateString('en-AU', {day: 'numeric', month: 'short'});
+const lineMini = (H, k, name, col) => { const v = H.map(h => +h[k] || 0), W = 600, Ht = 130, L = 44, R = 12, T = 10, B = 24, mn = Math.min(...v), mx = Math.max(...v), pad = Math.max(1, (mx - mn) * .15), lo = Math.max(0, Math.floor(mn - pad)), hi = Math.ceil(mx + pad);
+  const x = i => L + i * (W - L - R) / (H.length - 1), y = n => T + (Ht - T - B) * (1 - (n - lo) / (hi - lo)), d = v.map((n, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(n).toFixed(1)).join(' '), up = v[v.length - 1] - v[0];
+  return `<p class="legend"><span><i style="background:var(${col})"></i><b>${name}</b> ${v[v.length - 1].toLocaleString('en-AU')}</span><span class="hint" style="margin:0">${up >= 0 ? '+' : ''}${up.toLocaleString('en-AU')} since ${shortDate(H[0].date)}</span></p>
+  <div class="chart" data-chart="line" data-h='${esc(JSON.stringify(H.map((h, i) => [h.date, v[i], +y(v[i]).toFixed(1)])))}' data-geo="${L},${R},${W},${Ht}" data-name="${name}"><svg viewBox="0 0 ${W} ${Ht}" role="img" aria-label="${name} followers from ${shortDate(H[0].date)} to ${shortDate(H[H.length - 1].date)}: ${v[0]} to ${v[v.length - 1]}">
+  ${[lo, hi].map(t => `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}"/><text class="ax" x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${t.toLocaleString('en-AU')}</text>`).join('')}
+  <text class="ax" x="${L}" y="${Ht - 6}">${shortDate(H[0].date)}</text><text class="ax" x="${W - R}" y="${Ht - 6}" text-anchor="end">${shortDate(H[H.length - 1].date)}</text>
+  <path class="ln" d="${d}" style="stroke:var(${col})"/><g class="hov" style="display:none"><line class="hair" y1="${T}" y2="${Ht - B}"/><circle class="dot" r="5" style="fill:var(${col})"/></g></svg><div class="tip"></div></div>`; };
+const followChart = H => !H || H.length < 2 ? '<p class="hint">Your followers chart starts after Claude\'s second daily check.</p>' : lineMini(H, 'ig', 'Instagram', '--ig') + lineMini(H, 'fb', 'Facebook', '--fb');
+const weekChart = posts => { const wk = {}; posts.filter(p => p.status === 'posted' && p.follows != null).forEach(p => { const d = new Date(p.date + 'T00:00'); d.setDate(d.getDate() - (d.getDay() + 6) % 7); const k = d.toISOString().slice(0, 10); wk[k] = (wk[k] || 0) + (+p.follows || 0); });
+  const ks = Object.keys(wk).sort().slice(-8); if (!ks.length) return '<p class="hint">Shows once your reels have follow numbers.</p>';
+  const W = 600, Ht = 230, L = 44, R = 12, T = 18, B = 28, hi = niceMax(Math.max(...ks.map(k => wk[k])) * 1.1), bw = Math.min(56, (W - L - R) / ks.length - 8), y = v => T + (Ht - T - B) * (1 - v / hi);
+  const ticks = [0, .5, 1].map(f => f * hi), best = ks.reduce((a, k) => wk[k] > wk[a] ? k : a, ks[0]);
+  return `<div class="chart"><svg viewBox="0 0 ${W} ${Ht}" role="img" aria-label="New follows from your reels, per week, last ${ks.length} weeks">
+  ${ticks.map(t => `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}"/><text class="ax" x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${Math.round(t)}</text>`).join('')}
+  ${ks.map((k, i) => { const cx = L + (i + .5) * (W - L - R) / ks.length, top = y(wk[k]), h = Ht - B - top, r = Math.min(4, h);
+    return `<path class="bar" d="M${cx - bw / 2} ${Ht - B}V${top + r}Q${cx - bw / 2} ${top} ${cx - bw / 2 + r} ${top}H${cx + bw / 2 - r}Q${cx + bw / 2} ${top} ${cx + bw / 2} ${top + r}V${Ht - B}Z"><title>Week of ${shortDate(k)}: ${wk[k]} new follows</title></path>
+    <text class="ax" x="${cx}" y="${Ht - 8}" text-anchor="middle">${shortDate(k)}</text>${k === best ? `<text class="lbl" x="${cx}" y="${top - 6}" text-anchor="middle">${wk[k]}</text>` : ''}`; }).join('')}</svg></div>`; };
 // Example calendar until Claude's daily check writes data/posts.json. Dates are relative to today; numbers are made-up examples, shown with an Example note.
 const EXAMPLE_CAL = () => { const d = n => { const t = new Date(); t.setDate(t.getDate() + n); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); };
   const P = (o, title, status, trial, v) => ({date: d(o), title, status, trial, ...(v ? {views: v[0], likes: v[1], comments: v[2], saves: v[3], shares: v[4], follows: v[5]} : {})});
-  return {followers: {ig: 1284, fb: 312}, posts: [P(-9, 'me at 40 learning brands pay for this', 'posted', false, [2140, 96, 14, 22, 9, 6]), P(-7, 'nobody told me my 40s would be this fun', 'posted', true, [5310, 240, 31, 58, 27, 19]),
+  const history = Array.from({length: 30}, (_, i) => ({date: d(i - 29), ig: Math.round(1080 + i * 6.2 + (i > 22 ? (i - 22) * 4 : 0)), fb: Math.round(268 + i * 1.4)}));
+  Object.assign(history[29], {ig: 1284, fb: 312});
+  return {followers: {ig: 1284, fb: 312}, history, posts: [P(-9, 'me at 40 learning brands pay for this', 'posted', false, [2140, 96, 14, 22, 9, 6]), P(-7, 'nobody told me my 40s would be this fun', 'posted', true, [5310, 240, 31, 58, 27, 19]),
     P(-5, 'what I thought my 40s would look like', 'posted', false, [1720, 71, 8, 12, 4, 3]), P(-3, 'the job nobody told me about', 'posted', false, [3460, 152, 22, 41, 18, 11]), P(-1, 'me after one school email', 'posted', true, [980, 44, 6, 5, 2, 1]),
     P(1, 'a normal day in my 40s', 'scheduled', false), P(2, 'paid to try things', 'scheduled', false), P(4, 'hi, this is me', 'scheduled', false)]}; };
 const capRule = () => 'My caption rule: 4 to 8 short lines in my voice. A first line that hooks, then real value (real steps, real apps, real examples, nothing made up), then ' +
@@ -638,7 +679,7 @@ const V = {
   },
   reels() {
     const ALL = window.HIVE_LOOKS || [], mine = ALL.filter(l => S.looks.includes(l.code)), shown = mine.length ? mine : ALL.slice(0, 4);
-    const nOk = Object.keys(S.ok).filter(k => S.ok[k] && (!MADE || +k < MADE.length)).length, nFix = [...new Set(Object.keys(S.notes).concat(Object.keys(S.tnotes), Object.keys(S.restyle), Object.keys(S.rebroll), Object.keys(S.captions)))].filter(needsFix).length;
+    const nOk = Object.keys(S.ok).filter(k => S.ok[k] && (!MADE || +k < MADE.length)).length, nFix = [...new Set(Object.keys(S.notes).concat(Object.keys(S.tnotes), Object.keys(S.restyle), Object.keys(S.rebroll), Object.keys(S.captions), Object.keys(S.remusic)))].filter(needsFix).length;
     return `<section class="card"><h2>Watch your reels</h2>
       <p class="hint">Your B-roll reels pop up here with your hook on. Watch each one, then use <b>Choose ▾</b> to change the style, swap the B-roll, leave Claude a note, change the caption, or approve it for scheduling.</p>
       <div class="row"><label class="choose">How many reels?${pick('nReels', [3, 5, 10, 20])}</label>
@@ -655,8 +696,8 @@ const V = {
       <div class="reels">${Array.from({length: MADE ? MADE.length : Math.max(S.nReels, mine.length)}, (_, i) => reelCard(i, shown)).join('')}</div>
       ${nFix ? `<div class="nextbar">${copyBtn('fixes', 'Copy: send my ' + nFix + (nFix === 1 ? ' change' : ' changes') + ' to Claude', 'big')}</div>` : ''}
       <section class="card next"><h2>${S.reelFor === 'trial' ? 'Then send them to your phone' : 'Then schedule them'}</h2>
-        <ol class="howto"><li>Watch each reel and read its caption.</li><li>Use <b>Choose ▾</b> on each one: approve the ones you love, or ask for a new style, new B-roll, a new caption or a note.</li><li>Made a change or a note? Press <b>Copy: send my changes to Claude</b> (it pops up under your reels) and paste it into your Claude chat. Claude remakes those reels and puts the new versions here.</li><li>Happy with them? Press the pink button below and paste it into your Claude chat. ${S.reelFor === 'trial' ? 'Claude sends your approved reels to your phone when you ask.' : 'Claude schedules every approved reel in Meta.'}</li></ol>
-        <div class="row">${nOk ? copyBtn('meta', 'Copy: ' + (S.reelFor === 'trial' ? 'send ' : 'schedule ') + nOk + ' approved' + (nFix ? ' + fix ' + nFix : ''), 'big') : '<button class="btn big" type="button" disabled>Approve a reel first</button>'}</div></section>`
+        <ol class="howto"><li>Watch each reel and read its caption.</li><li>Use <b>Choose ▾</b> on each one: approve the ones you love, or ask for a new style, new B-roll, a new caption or a note.</li><li>Made a change or a note? Press <b>Copy: send my changes to Claude</b> (it pops up under your reels) and paste it into your Claude chat. Claude remakes those reels and puts the new versions here. Watch them, then approve or ask for more changes.</li><li>Happy with them? Approve each one, then press the pink button below and paste it into your Claude chat. ${S.reelFor === 'trial' ? 'Claude sends your approved reels to your phone when you ask.' : 'Claude schedules every approved reel in Meta.'}</li></ol>
+        <div class="row">${nOk ? copyBtn('meta', 'Copy: ' + (S.reelFor === 'trial' ? 'send ' : 'schedule ') + nOk + ' approved', 'big') : '<button class="btn big" type="button" disabled>Approve a reel first</button>'}</div></section>`
   },
   trial() {
     return `<section class="card"><h2>Trial reels</h2>
@@ -680,6 +721,7 @@ const V = {
       <p class="hint">Press it once. Claude sets up a daily check at 9am that runs while your Mac is on and the Claude app is open.${D.updated && !ex ? ' Last checked ' + esc(D.updated) + '.' : ''}</p>
       ${ex ? '<p class="sticky">✨ Example numbers. Your own posts and results show here after the first daily check.</p>' : ''}</section>
       <div class="tiles">${tile('Instagram followers', n(D.followers && D.followers.ig))}${tile('Facebook followers', n(D.followers && D.followers.fb))}${tile('Views, last 30 days', n(sum('views')))}${tile('Best reel', best ? n(best.views) : '–', best ? esc(best.title) : '')}</div>
+      <section class="card"><div class="charts"><div><h3>Followers over time</h3>${followChart(D.history)}</div><div><h3>New follows from your reels, per week</h3>${weekChart(ps)}</div></div>${ex ? '<p class="hint">Example numbers.</p>' : ''}</section>
       <section class="card"><div class="calhead"><button class="btn" type="button" data-cal="-1" aria-label="Previous month">‹</button><h3>${first.toLocaleDateString('en-AU', {month: 'long', year: 'numeric'})}</h3><button class="btn" type="button" data-cal="1" aria-label="Next month">›</button></div>
         <div class="cal"><div class="wd">Mon</div><div class="wd">Tue</div><div class="wd">Wed</div><div class="wd">Thu</div><div class="wd">Fri</div><div class="wd">Sat</div><div class="wd">Sun</div>${cells}</div>
         <p class="hint key"><span class="post done"><b>Posted</b></span> <span class="post sch"><b>Scheduled</b></span> <span class="post done trial"><b>Trial reel</b></span></p></section>
@@ -717,6 +759,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => {
   if (e.target.dataset.rebroll != null) { S.rebroll[e.target.dataset.rebroll] = e.target.value; save(); keepTyping(e.target, 'rebroll'); return; }
+  if (e.target.dataset.remusic != null) { S.remusic[e.target.dataset.remusic] = e.target.value; save(); keepTyping(e.target, 'remusic'); return; }
   if (e.target.dataset.cap != null) { S.captions[e.target.dataset.cap] = e.target.value; save(); keepTyping(e.target, 'cap'); return; }
   if (e.target.dataset.note != null) { S.notes[e.target.dataset.note] = e.target.value; save(); keepTyping(e.target, 'note'); return; }
   if (e.target.id === 'coverWord') { S.coverWord = e.target.value.trim(); save(); document.querySelectorAll('[data-cover]').forEach(x => { x.textContent = (S.coverWord || 'FORTY').toUpperCase(); }); return; }
@@ -730,8 +773,8 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.dataset.act != null) { const i = t.dataset.act, v = t.value;
-    if (v === 'approve') { S.ok[i] = !S.ok[i]; ACT[i] = ''; save(); render(); toast(S.ok[i] ? 'Approved for scheduling' : 'Un-approved'); return; }
-    ACT[i] = v; if (v === 'broll' && S.rebroll[i] == null) S.rebroll[i] = ''; if (v) S.ok[i] = false; save(); render(); document.querySelector('[data-restyle="' + i + '"],[data-rebroll="' + i + '"],[data-note="' + i + '"],[data-cap="' + i + '"]')?.focus(); return; }
+    if (v === 'approve') { S.ok[i] = !S.ok[i]; if (S.ok[i]) { delete S.notes[i]; delete S.tnotes[i]; delete S.restyle[i]; delete S.rebroll[i]; delete S.remusic[i]; delete S.sent[i]; } ACT[i] = ''; save(); render(); toast(S.ok[i] ? 'Approved for scheduling' : 'Un-approved'); return; }
+    ACT[i] = v; if (v === 'broll' && S.rebroll[i] == null) S.rebroll[i] = ''; if (v === 'music' && S.reelFor !== 'trial' && S.remusic[i] == null) S.remusic[i] = ''; if (v) S.ok[i] = false; save(); render(); document.querySelector('[data-restyle="' + i + '"],[data-rebroll="' + i + '"],[data-note="' + i + '"],[data-cap="' + i + '"],[data-remusic="' + i + '"]')?.focus(); return; }
   if (t.dataset.restyle != null) { const i = t.dataset.restyle; if (t.value) S.restyle[i] = t.value; else delete S.restyle[i]; save(); render(); return; }
 });
 addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
