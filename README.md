@@ -16,7 +16,8 @@ Edits for desktop and the Claude Code tab both run on a Mac.
 
 **3. The Edits app for Mac, connected to Claude**
 - Install **Edits** (Instagram's free video editor) from the Mac App Store and sign in with your Instagram account.
-- Connect it to Claude: in Edits, open **Settings** and find **Connect an AI client**. Choose **Claude Code**. That copies a command.
+- Connect it to Claude: in Edits, open **Settings**, then **Automation**. Turn on **Enable Automation Server**. Under **Connect an AI client**, press **Copy** next to **Claude Code**. That copies a command.
+- Keep your access token private. Don't post it or share screenshots of it.
 - In the Claude Code tab, paste it into the chat and say "Run this to connect Edits". Then quit and reopen Claude.
 - Keep Edits open whenever Claude is making your reels.
 
