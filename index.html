@@ -260,7 +260,7 @@ const reelCard = (i, shown) => { const ok = !!S.ok[i], fix = needsFix(i), sent =
   if (a === 'style') panel = `<label class="pnl"><span>Pick a new style</span><select data-restyle="${i}"><option value="">Keep ${esc(look ? look.code + ' ' + look.name : 'this style')}</option>${all.map(l => `<option value="${l.code}" ${S.restyle[i] === l.code ? 'selected' : ''}>${esc(l.code + ' ' + l.name)}</option>`).join('')}</select></label>`;
   if (a === 'broll') panel = `<label class="pnl"><span>What should the new clip show? (blank = any other clip)</span><input data-rebroll="${i}" value="${esc(S.rebroll[i] || '')}" placeholder="e.g. me at the beach, coffee, walking" autocomplete="off"></label>`;
   if (a === 'note') panel = `<label class="pnl"><span>Your note for Claude</span><textarea data-note="${i}" placeholder="e.g. hook text smaller, move it lower, shorter clip">${esc(S.notes[i] || '')}</textarea></label>`;
-  if (a === 'music') panel = S.reelFor === 'trial' ? `<p class="pnl hint">Trial reels have no song in the file: you add a trending one in the Instagram app with <b>Add audio</b>.</p>` : `<label class="pnl"><span>What kind of song? (blank = any other song)</span><input data-remusic="${i}" value="${esc(S.remusic[i] || '')}" placeholder="e.g. upbeat, chill, something trending" autocomplete="off"></label>`;
+  if (a === 'music') panel = `<label class="pnl"><span>${MUSIC ? 'Pick a trending song, or type a vibe' : 'What kind of song? (blank = any other song)'}</span><input data-remusic="${i}" ${MUSIC ? 'list="songs"' : ''} value="${esc(S.remusic[i] || '')}" placeholder="${MUSIC ? 'Click to see trending songs' : 'e.g. upbeat, chill, something trending'}" autocomplete="off"></label>${MUSIC ? `<datalist id="songs">${MUSIC.songs.map(m => `<option value="${esc(m.title + (m.artist ? ' – ' + m.artist : ''))}"></option>`).join('')}</datalist>` : ''}`;
   if (a === 'caption') panel = `<label class="pnl"><span>Your caption</span><textarea data-cap="${i}">${esc(S.captions[i] || (r && r.caption) || sampleCap())}</textarea></label>`;
   return `<div class="reel${ok ? ' ok' : fix ? ' fix' : ''}">${media}<div class="bd">
     <span class="badge">${ok ? '✓ Approved for scheduling' : fix ? '✎ Changes not sent yet' : sent ? '⏳ Sent to Claude: new version coming' : 'Waiting for you'}</span><b>Reel ${i + 1}</b>
@@ -457,7 +457,7 @@ ${S.reelFor === 'trial' ? `These are TRIAL REELS, so don't schedule them. When I
 ${capRule()}
 ${RULES}`; }},
   fixes: {label: 'send my changes', text: () => { const fx = [...new Set(Object.keys(S.notes).concat(Object.keys(S.tnotes), Object.keys(S.restyle), Object.keys(S.rebroll), Object.keys(S.captions), Object.keys(S.remusic)))].filter(needsFix).map(Number).sort((x, y) => x - y), fileOf = k => MADE && MADE[k] ? ' (' + MADE[k].file + (MADE[k].src ? ', original: ' + MADE[k].src : '') + ')' : '';
-    return 'Here are the changes I want from my Watch reels tab. Make them now, then republish my studio so I can watch the new versions there. Don\'t schedule or send anything.\n' + (fx.length ? 'Fix these (change ONLY what I asked, keep the rest, put the new version back in the same spot and show me):\n' + fx.map(k => '- Reel ' + (k + 1) + fileOf(k) + ':' + (S.restyle[k] ? ' Change the style to ' + S.restyle[k] + ' ' + ((window.HIVE_LOOKS || []).find(l => l.code === S.restyle[k]) || {}).name + '.' : '') + (S.rebroll[k] != null ? ' Use a different B-roll clip' + (S.rebroll[k].trim() ? ' that shows: ' + S.rebroll[k].trim() : '') + '.' : '') + (S.captions[k] ? ' Use my new caption: "' + S.captions[k] + '".' : '') + (S.remusic[k] != null ? ' Change the song to a different one from the Edits music library' + (S.remusic[k].trim() ? ' (' + S.remusic[k].trim() + ')' : '') + ', not used on any of my other reels.' : '') + (S.notes[k] ? ' ' + S.notes[k] : '') + tn(k).filter(n => n.text.trim()).map(n => '\n    at ' + mmss(n.t) + ': ' + n.text.trim()).join('')).join('\n') + '\n' : '') + 'When you\'re done, tell me which reels changed.\n' + capRule() + '\n' + RULES; }},
+    return 'Here are the changes I want from my Watch reels tab. Make them now, then republish my studio so I can watch the new versions there. Don\'t schedule or send anything.\n' + (fx.length ? 'Fix these (change ONLY what I asked, keep the rest, put the new version back in the same spot and show me):\n' + fx.map(k => '- Reel ' + (k + 1) + fileOf(k) + ':' + (S.restyle[k] ? ' Change the style to ' + S.restyle[k] + ' ' + ((window.HIVE_LOOKS || []).find(l => l.code === S.restyle[k]) || {}).name + '.' : '') + (S.rebroll[k] != null ? ' Use a different B-roll clip' + (S.rebroll[k].trim() ? ' that shows: ' + S.rebroll[k].trim() : '') + '.' : '') + (S.captions[k] ? ' Use my new caption: "' + S.captions[k] + '".' : '') + (S.remusic[k] != null ? (S.remusic[k].trim() && MUSIC && MUSIC.songs.some(m => m.title + (m.artist ? ' – ' + m.artist : '') === S.remusic[k].trim()) ? ' Change the song to "' + S.remusic[k].trim() + '" from the Trending tab of the Edits music library (use its best-known part)' : ' Change the song to a different one from the Edits music library' + (S.remusic[k].trim() ? ' (' + S.remusic[k].trim() + ')' : '')) + ', not used on any of my other reels.' : '') + (S.notes[k] ? ' ' + S.notes[k] : '') + tn(k).filter(n => n.text.trim()).map(n => '\n    at ' + mmss(n.t) + ': ' + n.text.trim()).join('')).join('\n') + '\n' : '') + 'When you\'re done, tell me which reels changed.\n' + capRule() + '\n' + RULES; }},
   trials: {label: 'make my trial reels', text: () => { const ok = Object.keys(S.ok).filter(k => S.ok[k] && MADE && +k < MADE.length).map(Number).sort((x, y) => x - y), done = new Set((TRIALS || []).map(t => t.from));
     const todo = ok.filter(k => !done.has(k + 1)), mine = (window.HIVE_LOOKS || []).filter(l => S.looks.includes(l.code)).map(l => l.code + ' ' + l.name);
     return `Make trial reels from my approved reels.
@@ -485,6 +485,11 @@ ${RULES}`; }},
 5. Republish my studio and tell me in one line when it's ready.
 Then I'll start again on the Hooks tab.
 Keep your replies short. Never move, rename or delete anything in my B-roll folder.`},
+  music: {label: 'update my trending songs', text: () => `Update my trending songs list.
+1. Use your Edits tools to read the Trending tab of the Edits music library (and the For You tab).
+2. Save every licensed song (skip "Original audio") in my studio as data/music.json, in this shape: {"updated": "YYYY-MM-DD", "songs": [{"title": "...", "artist": "..."}]}. Replace the old list.
+3. Republish my studio and tell me in one line how many songs are on the list.
+Only list songs Edits actually shows. Never make one up.`},
   numbers: {label: 'check my results every day', text: () => `Set up a daily results check for my studio's Calendar tab.
 1. Use the Claude desktop app's scheduled tasks to make a task called "Studio results" that runs every day at 9am. Then run it once now.
 2. What the task does each time:
@@ -495,6 +500,7 @@ Keep your replies short. Never move, rename or delete anything in my B-roll fold
    - Save it in my studio as data/posts.json in this shape, then republish my studio. Keep every entry already in "history" and add today's follower counts to the end (one entry per day; replace today's if it's already there):
      {"updated": "YYYY-MM-DD", "followers": {"ig": 0, "fb": 0}, "history": [{"date": "YYYY-MM-DD", "ig": 0, "fb": 0}], "posts": [{"date": "YYYY-MM-DD", "title": "first caption line", "status": "posted or scheduled", "trial": false, "views": 0, "likes": 0, "comments": 0, "saves": 0, "shares": 0, "follows": 0}]}
 3. Only use numbers Meta shows. If a number isn't there, leave it out. Never guess.
+   - If the Edits app is open, also refresh data/music.json from the Trending tab of the Edits music library, in this shape: {"updated": "YYYY-MM-DD", "songs": [{"title": "...", "artist": "..."}]} (licensed songs only, skip "Original audio").
 4. Tell me in one line when it's set up.
 Keep your replies to me short. Never invent numbers.`}
 };
@@ -548,7 +554,7 @@ let mine = false; // true once broll/mine.json exists (set up my studio writes i
 const src = (i, sample) => mine ? `broll/${(i % 4) + 1}.mp4` : `looks/${sample || SAMPLE[i % 4]}.mp4`;
 const note = () => mine ? '' : '<span class="samp">Sample B-roll. Yours shows here once you connect your folder.</span>';
 const clip = i => `<video src="${src(i)}" muted autoplay loop playsinline preload="metadata" aria-hidden="true" data-b></video>`;
-let secPick = 'all', editCap = -1, calOff = 0, CAL = null, MADE = null, TRIALS = null, MYSTYLES = [], MYHOOKS = null;
+let secPick = 'all', editCap = -1, calOff = 0, CAL = null, MADE = null, TRIALS = null, MUSIC = null, MYSTYLES = [], MYHOOKS = null;
 // Calendar charts: followers over time (2 lines, one axis) and follows from reels per week (bars). Hover shows the numbers.
 const niceMax = v => { const p = Math.pow(10, Math.floor(Math.log10(v || 1))); return [1, 2, 2.5, 5, 10].map(m => m * p).find(m => m >= v) || v; };
 const shortDate = k => new Date(k + 'T00:00').toLocaleDateString('en-AU', {day: 'numeric', month: 'short'});
@@ -714,7 +720,7 @@ const V = {
       <div class="row"><label class="choose">How many reels?${pick('nReels', [3, 5, 10, 20])}</label>
 </div>
       <div class="row">${copyBtn('make', 'Copy: make my reels', 'big')}</div>
-      <div class="music">🎵 <b>Music:</b> for scheduling, Claude adds a different song to each reel from the Edits app's music library. For trial reels, there's no song in the file: you pick a trending one in the Instagram app with <b>Add audio</b>. Claude can't see Instagram's trending sounds, so that one's yours.</div></section>
+      <div class="music">🎵 <b>Music:</b> Claude adds a different song to each reel from the Edits app's music library. To pick one yourself, use <b>Choose ▾ → Change music</b> on a reel. ${MUSIC ? 'Your trending list is from the Edits Trending tab, updated ' + esc(MUSIC.updated || '') + '. ' : ''}Instagram\'s own trending sounds can be different: for trial reels, you add one in the Instagram app.<div class="row" style="margin-top:8px">${copyBtn('music', MUSIC ? 'Copy: refresh my trending songs' : 'Copy: get my trending songs')}</div></div></section>
       <section class="card"><h2>Your captions</h2>
         <p class="hint">Claude writes a full caption for every reel: a hook line, real value, a call to action and 3 to 5 hashtags.</p>
         <label class="choose">Do you have a free lead magnet or offer set up as an auto-DM?${pick('dm', [['yes', 'Yes'], ['no', 'No']])}</label>
@@ -829,6 +835,7 @@ document.addEventListener('timeupdate', e => { const v = e.target; if (!v.datase
   document.querySelectorAll('.pl[data-seek="' + k + '"]').forEach(b => b.classList.toggle('live', t >= +b.dataset.t && t < +b.dataset.end && +b.dataset.end - +b.dataset.t < 20)); }, true);
 fetch('data/mystyles.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (j && Array.isArray(j.styles)) { MYSTYLES = j.styles; render(); } }).catch(() => {});
 fetch('data/hooks.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (j && Array.isArray(j.hooks) && j.hooks.length) { MYHOOKS = j.hooks; render(); } }).catch(() => {});
+fetch('data/music.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (j && Array.isArray(j.songs) && j.songs.length) { MUSIC = j; render(); } }).catch(() => {});
 fetch('made/trial/trials.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (j && Array.isArray(j.trials) && j.trials.length) { TRIALS = j.trials; render(); } }).catch(() => {});
 fetch('made/reels.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (j && Array.isArray(j.reels) && j.reels.length) { MADE = j.reels; render(); } }).catch(() => {});
 fetch('data/posts.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (j && Array.isArray(j.posts)) { CAL = j; render(); } }).catch(() => {});
